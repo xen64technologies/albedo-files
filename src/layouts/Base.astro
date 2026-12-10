@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  /** Homepage only: allow the cinematic intro on first visit of the session. */
+  intro?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const SITE_NAME = 'The Albedo Files';
+const {
+  title,
+  description = 'Case files from MR ALBEDO: science, mythology and paranormal mysteries, each one sourced and given a verdict.',
+  image = '/og/default.jpg',
+  type = 'website',
+  intro = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: Declassified mysteries by MR ALBEDO`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-intro-eligible={intro ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#07090c" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    {/* Decide BEFORE first paint whether the intro plays, so nothing flashes. */}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var q = new URLSearchParams(location.search);
+          if (q.has('intro')) sessionStorage.removeItem('albedo-intro');
+          if (d.hasAttribute('data-intro-eligible') && !q.has('nointro') && !sessionStorage.getItem('albedo-intro')) {
+            d.setAttribute('data-intro', 'play');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="intro" />
+    <Header />
+    <div class="ground-fog" aria-hidden="true">
+      <div class="ground-fog__layer"></div>
+      <div class="ground-fog__layer ground-fog__layer--2"></div>
+    </div>
+    <main id="main" class="page" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <script>
+      import { initScroll } from '../scripts/motion';
+      import { initRareGlitches } from '../scripts/glitch';
+      initScroll();
+      initRareGlitches();
+    </script>
+  </body>
+</html>

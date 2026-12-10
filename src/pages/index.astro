@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Intro from '../components/home/Intro.astro';
+import LegendHero from '../components/home/LegendHero.astro';
+import CaseGrid from '../components/home/CaseGrid.astro';
+import Stamp from '../components/ui/Stamp.astro';
+import { SITE } from '../site.config';
+
+const cases = (await getCollection('cases', ({ data }) => !data.draft)).sort(
+  (a, b) => (b.data.published ?? b.data.date).valueOf() - (a.data.published ?? a.data.date).valueOf(),
+);
+// Folders shown as "sealed" until more cases are published (fills the grid to a multiple of 3).
+const SEALED = Math.max(0, 6 - cases.length);
+
+const verdicts = [
+  { v: 'explained', text: 'Science has a well-evidenced answer, and it survives scrutiny.' },
+  { v: 'debated', text: 'Credible sources disagree, or the evidence points more than one way.' },
+  { v: 'unsolved', text: 'No explanation yet fits all of the evidence. The file stays open.' },
+] as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: Astro.site?.toString(),
+  publisher: { '@type': 'Organization', name: SITE.channelName, sameAs: [SITE.youtube] },
+};
+---
+
+<Base intro jsonLd={jsonLd}>
+  <Intro slot="intro" />
+  <LegendHero />
+  <CaseGrid cases={cases} sealed={SEALED} />
+
+  <section class="protocol" aria-labelledby="protocol-title">
+    <div class="wrap protocol__inner">
+      <div class="protocol__head">
+        <p class="label"><span class="dot"></span>03 / Protocol</p>
+        <h2 id="protocol-title">Every file ends<br /><em>with a verdict.</em></h2>
+        <p>
+          Claims are checked against the evidence and the sources are listed. Then the case is stamped one of three ways.
+        </p>
+      </div>
+      <ol class="protocol__list">
+        {verdicts.map((x, i) => (
+          <li>
+            <span class="protocol__n mono">0{i + 1}</span>
+            <Stamp verdict={x.v} size="md" />
+            <p>{x.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .protocol { padding: clamp(4rem, 10vw, 9rem) 0 clamp(6rem, 12vw, 11rem); }
+  .protocol__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(2rem, 6vw, 6rem); }
+  .protocol__head h2 { font-size: clamp(2.6rem, 5.5vw, 5rem); margin: 1.4rem 0 1.6rem; }
+  .protocol__head em { color: var(--ink-dim); }
+  .protocol__head p:last-child { color: var(--ink-dim); max-width: 30rem; }
+  .protocol__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .protocol__list li {
+    display: grid;
+    grid-template-columns: 3rem 11rem 1fr;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .protocol__list p { margin: 0; color: var(--ink-dim); max-width: 32ch; }
+  .protocol__n { color: var(--ink-faint); }
+  @media (max-width: 860px) {
+    .protocol__inner { grid-template-columns: 1fr; }
+    .protocol__list li { grid-template-columns: 2.2rem 1fr; row-gap: 1.2rem; }
+    .protocol__list p { grid-column: 2; }
+  }
+</style>

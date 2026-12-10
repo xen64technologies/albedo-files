@@ -1,0 +1,235 @@
+/* ============================================================
+   ALBEDO FILES — global tokens, base, atmosphere
+   ============================================================ */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/special-elite/latin-400.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+
+:root {
+  --bg: #07090c;
+  --bg-2: #0d1014;
+  --bg-3: #13171c;
+  --ink: #e9e4d6;
+  --ink-dim: #a9a597;
+  --ink-faint: #6b6a63;
+  --line: rgba(233, 228, 214, 0.12);
+  --line-strong: rgba(233, 228, 214, 0.24);
+  --red: #c8102e;
+  --red-glow: rgba(200, 16, 46, 0.55);
+  --teal: #5f8c8a;
+  --teal-dim: #2d4747;
+  --paper: #d8d0bb;
+  --paper-2: #c4baa0;
+  --paper-ink: #1d1a14;
+  --kraft: #2a251c;
+  --kraft-2: #1e1b15;
+
+  --f-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'Consolas', monospace;
+  --f-type: 'Special Elite', 'Courier New', monospace;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --maxw: 1440px;
+  --header-h: 64px;
+
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --kraft-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  --paper-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='3' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='5' result='b'/%3E%3CfeBlend in='a' in2='b' mode='multiply'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .17 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 500; line-height: 1.02; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; }
+::selection { background: var(--red); color: var(--ink); }
+
+:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.45);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: fixed; left: 1rem; top: 1rem; z-index: 1000;
+  padding: .6rem 1rem; background: var(--ink); color: var(--bg);
+  font: 500 .8rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ---------- shared type helpers ---------- */
+.mono {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.label {
+  font-family: var(--f-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.label .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--red); margin-right: .6em; vertical-align: 1px; box-shadow: 0 0 10px var(--red-glow); }
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* ---------- buttons ---------- */
+.btn {
+  --b: var(--line-strong);
+  position: relative;
+  display: inline-flex; align-items: center; gap: .8em;
+  padding: 1rem 1.4rem;
+  min-height: 48px;
+  border: 1px solid var(--b);
+  background: rgba(7, 9, 12, 0.4);
+  font: 500 0.72rem/1 var(--f-mono);
+  letter-spacing: .18em; text-transform: uppercase;
+  text-decoration: none; color: var(--ink);
+  cursor: pointer;
+  transition: border-color .4s var(--ease-out), background-color .4s var(--ease-out), color .4s;
+  overflow: hidden;
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--red);
+  transform: scaleX(0); transform-origin: right;
+  transition: transform .6s var(--ease-out);
+  z-index: -1;
+}
+.btn:hover { --b: var(--red); }
+.btn:hover::before { transform: scaleX(1); transform-origin: left; }
+.btn--primary { --b: var(--red); }
+.btn__arrow { transition: transform .5s var(--ease-out); }
+.btn:hover .btn__arrow { transform: translateY(3px); }
+.btn--ghost:hover .btn__arrow { transform: translate(3px, -3px); }
+.btn { isolation: isolate; }
+
+/* ============================================================
+   ATMOSPHERE — grain, vignette, fog
+   ============================================================ */
+.grain {
+  position: fixed; inset: -100%;
+  width: 300%; height: 300%;
+  background-image: var(--noise);
+  opacity: 0.075;
+  pointer-events: none;
+  z-index: 900;
+  animation: grain 1s steps(6) infinite;
+  will-change: transform;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-6%, 4%); }
+  33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(7%, 2%); }
+  83% { transform: translate(-8%, -4%); }
+  100% { transform: translate(2%, 6%); }
+}
+.vignette {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 899;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Drifting ground fog — sits BEHIND content (content is z 2) */
+.ground-fog {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  height: 42vh;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 100%);
+  opacity: .32;
+}
+.ground-fog__layer {
+  position: absolute; bottom: -20%; left: 0;
+  width: 200%; height: 140%;
+  background-image: url('/img/fog.svg');
+  background-size: 50% 100%;
+  background-repeat: repeat-x;
+  animation: fog-drift 90s linear infinite;
+  will-change: transform;
+}
+.ground-fog__layer--2 { opacity: .6; animation-duration: 140s; animation-direction: reverse; bottom: -35%; background-size: 50% 90%; }
+@keyframes fog-drift { to { transform: translateX(-50%); } }
+
+/* main content stacks above fog */
+.page { position: relative; z-index: 2; }
+
+/* ---------- rare text glitch (one-shot, ~300ms) ---------- */
+[data-glitch] { position: relative; }
+.is-glitching { animation: glitch-skew .32s steps(2) 1; }
+.is-glitching::before,
+.is-glitching::after {
+  content: attr(data-glitch);
+  position: absolute; inset: 0;
+  pointer-events: none;
+  white-space: inherit;
+}
+.is-glitching::before { color: var(--red); transform: translate(-3px, 0); clip-path: inset(18% 0 58% 0); mix-blend-mode: screen; animation: glitch-a .32s steps(3) 1; }
+.is-glitching::after { color: #7fd1cf; transform: translate(3px, 0); clip-path: inset(62% 0 12% 0); mix-blend-mode: screen; opacity: .7; animation: glitch-b .32s steps(3) 1; }
+@keyframes glitch-skew { 50% { transform: skewX(-4deg); } }
+@keyframes glitch-a { 33% { clip-path: inset(40% 0 30% 0); transform: translate(4px, 0); } 66% { clip-path: inset(8% 0 80% 0); transform: translate(-5px, 0); } }
+@keyframes glitch-b { 33% { clip-path: inset(70% 0 5% 0); transform: translate(-4px, 0); } 66% { clip-path: inset(30% 0 52% 0); transform: translate(5px, 0); } }
+
+/* ============================================================
+   REDUCED MOTION — everything becomes a simple fade or static
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.2s !important;
+    scroll-behavior: auto !important;
+  }
+  .grain, .ground-fog__layer { animation: none !important; }
+}

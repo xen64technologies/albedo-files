@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3133"/><stop offset="1" stop-color="#8a918c"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7864"/><stop offset=".25" stop-color="#5c4a3a"/><stop offset="1" stop-color="#2a2119"/></linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f2a"/><stop offset="1" stop-color="#0d0f0d"/></linearGradient>
+    <filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="grass"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 .05 0 0 0 0 .06 0 0 0 0 .05 0 0 0 1.2 -.3"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .45 0"/></filter>
+    <radialGradient id="vig" cx=".5" cy=".48" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+    <clipPath id="c"><rect width="600" height="600"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="600" height="600" fill="url(#sky)"/>
+    <path d="M0 215 C 70 196 120 170 190 176 C 250 181 280 160 340 166 C 400 172 440 150 500 162 C 545 171 580 186 600 192 V 600 H 0Z" fill="#3a403e"/>
+    <path d="M0 240 C 90 226 150 214 230 220 C 320 226 400 212 480 220 C 530 225 570 232 600 238 V 600 H 0Z" fill="#252a28"/>
+    <path d="M-20 262 C 140 248 300 246 460 250 C 520 252 570 256 620 262 L 620 420 C 450 440 200 440 -20 420Z" fill="url(#lake)"/>
+    <path d="M60 270 C 200 262 380 262 540 268" stroke="#d8cbb6" stroke-opacity=".28" stroke-width="1.5" fill="none"/>
+    <path d="M30 300 C 220 292 400 292 580 298" stroke="#d8cbb6" stroke-opacity=".12" fill="none"/>
+    <path d="M0 400 C 120 380 220 372 330 384 C 430 395 520 380 600 370 V 600 H 0Z" fill="url(#ground)"/>
+    <rect x="0" y="380" width="600" height="220" filter="url(#grass)" opacity=".9"/>
+    <ellipse cx="180" cy="255" rx="260" ry="22" fill="#d9dcd6" opacity=".55" filter="url(#soft)"/>
+    <ellipse cx="470" cy="240" rx="220" ry="18" fill="#d9dcd6" opacity=".45" filter="url(#soft)"/>
+    <ellipse cx="320" cy="330" rx="320" ry="26" fill="#cfd3cd" opacity=".3" filter="url(#soft)"/>
+    <rect width="600" height="600" filter="url(#grain)" opacity=".3"/>
+    <rect width="600" height="600" fill="url(#vig)"/>
+  </g>
+</svg>

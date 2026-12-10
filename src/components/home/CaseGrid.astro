@@ -1,0 +1,208 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import CaseCard from './CaseCard.astro';
+
+interface Props {
+  cases: CollectionEntry<'cases'>[];
+  sealed?: number;
+  heading?: string;
+}
+const { cases, sealed = 0, heading = 'Open a file.' } = Astro.props;
+const maxNo = Math.max(0, ...cases.map((c) => c.data.fileNo));
+const sealedNos = Array.from({ length: sealed }, (_, i) => maxNo + i + 1);
+const filters = [
+  { id: 'all', label: 'All files' },
+  { id: 'science', label: 'Science' },
+  { id: 'mythology', label: 'Mythology' },
+  { id: 'paranormal', label: 'Paranormal' },
+];
+---
+
+<section class="files" id="files" aria-labelledby="files-title" tabindex="-1" data-files>
+  <div class="wrap">
+    <header class="files__head">
+      <p class="label"><span class="dot"></span>02 / Case index</p>
+      <h2 id="files-title" class="files__title" data-glitch={heading}>{heading}</h2>
+      <p class="files__intro">
+        Each folder holds one mystery, the evidence for and against it, and the sources behind every claim. Filter by
+        pillar or search the index.
+      </p>
+    </header>
+
+    <div class="files__tools" role="search">
+      <div class="files__filters" role="group" aria-label="Filter by pillar">
+        {filters.map((f, i) => (
+          <button type="button" class="chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <div class="files__search">
+        <label for="case-search" class="sr-only">Search case files</label>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" /><path d="m11 11 4 4" stroke="currentColor" /></svg>
+        <input id="case-search" type="search" placeholder="Search the archive" autocomplete="off" spellcheck="false" data-search />
+      </div>
+    </div>
+
+    <p class="files__count label" aria-live="polite" data-count></p>
+
+    <ul class="files__grid" data-grid>
+      {cases.map((c) => <CaseCard entry={c} />)}
+      {sealedNos.map((n) => <CaseCard sealedNo={n} />)}
+    </ul>
+
+    <p class="files__empty" data-empty hidden>
+      No file matches that search. <span>The archive is not always complete.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .files { position: relative; padding: clamp(6rem, 14vw, 12rem) 0 clamp(5rem, 10vw, 8rem); }
+  .files:focus { outline: none; }
+  .files__head {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 26rem);
+    grid-template-areas: 'label label' 'title intro';
+    align-items: end;
+    gap: 1.4rem 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .files__head .label { grid-area: label; margin: 0; }
+  .files__title { grid-area: title; font-size: clamp(3rem, 8vw, 7rem); font-style: italic; letter-spacing: -0.03em; }
+  .files__intro { grid-area: intro; color: var(--ink-dim); margin: 0; }
+
+  .files__tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.6rem 0;
+  }
+  .files__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    font: 400 0.68rem/1 var(--f-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    transition: color 0.3s, border-color 0.3s, background-color 0.3s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--ink-dim); }
+  .chip[aria-pressed='true'] { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .files__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: min(100%, 22rem);
+    border-bottom: 1px solid var(--line-strong);
+    transition: border-color 0.3s;
+  }
+  .files__search:focus-within { border-color: var(--red); }
+  .files__search svg { width: 15px; height: 15px; color: var(--ink-dim); flex: none; }
+  .files__search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font: 400 0.95rem var(--f-type);
+    color: var(--ink);
+  }
+  .files__search input::placeholder { color: var(--ink-faint); }
+  .files__count { margin: 0 0 2rem; min-height: 1em; }
+
+  .files__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
+    margin: 0;
+    padding: 0;
+  }
+  .files__empty { padding: 4rem 0; font: italic 500 clamp(1.6rem, 3vw, 2.4rem) / 1.2 var(--f-display); }
+  .files__empty span { display: block; color: var(--ink-faint); font-size: 0.6em; }
+
+  @media (max-width: 1024px) { .files__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .files__head { grid-template-columns: 1fr; grid-template-areas: 'label' 'title' 'intro'; }
+    .files__grid { grid-template-columns: 1fr; }
+    .files__search { width: 100%; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../../scripts/motion';
+  import { glitchOnce } from '../../scripts/glitch';
+  import { sfx } from '../../scripts/sound';
+
+  const root = document.querySelector<HTMLElement>('[data-files]')!;
+  const items = [...root.querySelectorAll<HTMLLIElement>('.case')];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const input = root.querySelector<HTMLInputElement>('[data-search]')!;
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const open = items.filter((i) => i.dataset.pillar !== 'sealed').length;
+  const sealed = items.length - open;
+
+  let pillar = new URLSearchParams(location.search).get('pillar') ?? 'all';
+  if (!chips.some((c) => c.dataset.filter === pillar)) pillar = 'all';
+
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    const filtering = pillar !== 'all' || q.length > 0;
+    let shown = 0;
+    items.forEach((li) => {
+      const p = li.dataset.pillar!;
+      const ok = p === 'sealed' ? !filtering : (pillar === 'all' || p === pillar) && (!q || li.dataset.search!.includes(q));
+      if (ok) shown++;
+      if (ok === !li.hidden) return;
+      li.hidden = !ok;
+      if (ok && !reduced) gsap.fromTo(li, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' });
+    });
+    const files = items.filter((i) => !i.hidden && i.dataset.pillar !== 'sealed').length;
+    count.textContent = filtering
+      ? `${files} ${files === 1 ? 'file' : 'files'} found`
+      : `${open} open ${open === 1 ? 'file' : 'files'} / ${sealed} sealed`;
+    empty.hidden = shown > 0;
+    ScrollTrigger.refresh();
+  };
+
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      pillar = c.dataset.filter!;
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b === c)));
+      sfx('blip');
+      apply();
+    }),
+  );
+  chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === pillar)));
+  input.addEventListener('input', apply);
+  apply();
+
+  // glitch the title on hover / focus, plus a paper rustle
+  root.querySelectorAll<HTMLAnchorElement>('a.folder').forEach((a) => {
+    const title = a.querySelector<HTMLElement>('.folder__title')!;
+    const go = () => { glitchOnce(title); sfx('paper'); };
+    a.addEventListener('mouseenter', go);
+    a.addEventListener('focus', go);
+  });
+
+  // folders rise in as they enter
+  if (!reduced) {
+    gsap.set(items, { opacity: 0, y: 60 });
+    ScrollTrigger.batch(items, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out' }),
+    });
+  }
+</script>
