@@ -1,7 +1,7 @@
 ---
 /**
  * Splash (about 2.5 s, first visit of the session, homepage only).
- * Darkness, the title with a red glow and a red glitch, "by MR ALBEDO" beneath. Tap anywhere to skip.
+ * Darkness, the title with a red glow and a red glitch, "by MR ALBEDO" beneath; then it swipes up. Tap to skip.
  * Pure CSS (opacity/transform/clip-path only), so it stays smooth on any phone.
  * Shown only when Base.astro's inline script adds html.splash (never with reduced motion).
  */
@@ -23,7 +23,8 @@
     display: grid;
     place-items: center;
     background: radial-gradient(ellipse 60% 38% at 50% 48%, rgba(110, 6, 20, 0.16), transparent 70%), #010102;
-    animation: sp-out 0.7s ease-in 2.05s both;
+    animation: sp-out 0.8s cubic-bezier(0.7, 0, 0.25, 1) 2.05s both;
+    will-change: transform;
   }
   :global(html.splash-lock) body { overflow: hidden; }
 
@@ -61,11 +62,11 @@
     animation: sp-fade 0.8s ease-out 0.9s both;
   }
 
-  :global(html.splash) .splash.is-skipping { animation: sp-out 0.35s ease-in both; }
+  :global(html.splash) .splash.is-skipping { animation: sp-out 0.5s cubic-bezier(0.7, 0, 0.25, 1) both; }
 
   @keyframes sp-fade { from { opacity: 0; } }
   @keyframes sp-in { from { opacity: 0; transform: scale(0.97); } }
-  @keyframes sp-out { to { opacity: 0; visibility: hidden; } }
+  @keyframes sp-out { to { transform: translateY(-100%); } }
   @keyframes sp-shake {
     0%, 59%, 67%, 84%, 89%, 100% { transform: none; }
     60% { transform: translateX(2px); }
