@@ -1,9 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Replace `site` with your final domain (used for canonical URLs, OG tags, sitemap).
+// Hosted on GitHub Pages at https://xen64technologies.github.io/albedo-files/
+// Moving to a custom domain or Cloudflare Pages? Change `site` and remove `base`.
 export default defineConfig({
-  site: 'https://albedofiles.pages.dev',
+  site: 'https://xen64technologies.github.io',
+  base: '/albedo-files',
   output: 'static',
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',

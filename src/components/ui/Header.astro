@@ -1,18 +1,19 @@
 ---
+import { url } from '../../lib/url';
 import SoundToggle from './SoundToggle.astro';
 import { SITE } from '../../site.config';
 import { Image } from 'astro:assets';
 import logo from '../../assets/brand/mr-albedo.jpg';
 const path = Astro.url.pathname;
 const links = [
-  { href: '/archive/', label: 'Archive' },
-  { href: '/about/', label: 'About' },
+  { href: url('/archive/'), label: 'Archive' },
+  { href: url('/about/'), label: 'About' },
 ];
 ---
 
 <header class="hdr">
   <div class="hdr__inner wrap">
-    <a href="/" class="hdr__logo" aria-label="The Albedo Files, home">
+    <a href={url('/')} class="hdr__logo" aria-label="The Albedo Files, home">
       <span class="hdr__mark">
         <Image src={logo} alt="" width={72} height={72} loading="eager" />
       </span>

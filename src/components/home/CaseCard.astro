@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Stamp from '../ui/Stamp.astro';
@@ -19,7 +20,7 @@ const Tag = d ? 'a' : 'div';
 <li class:list={['case', { 'case--sealed': !d }]} data-pillar={d?.pillar ?? 'sealed'} data-search={search}>
   <Tag
     class="folder"
-    href={d ? `/cases/${d.slug}/` : undefined}
+    href={d ? url(`/cases/${d.slug}/`) : undefined}
     aria-label={d ? undefined : `${fileLabel}: sealed, not yet declassified`}
   >
     <span class="folder__tab" aria-hidden="true">{fileLabel}</span>
@@ -31,7 +32,7 @@ const Tag = d ? 'a' : 'div';
           {d.cover ? (
             <Image class="folder__photo" src={d.cover} alt="" widths={[360, 560, 720]} sizes="(max-width: 760px) 90vw, 30vw" />
           ) : (
-            <span class="folder__photo" style="background-image:url(/img/ev-lake.svg)" />
+            <span class="folder__photo" style={`background-image:url(${url('/img/ev-lake.svg')})`} />
           )}
         </span>
       ) : (
