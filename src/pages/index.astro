@@ -11,8 +11,8 @@ import { SITE } from '../site.config';
 const cases = (await getCollection('cases', ({ data }) => !data.draft)).sort(
   (a, b) => (b.data.published ?? b.data.date).valueOf() - (a.data.published ?? a.data.date).valueOf(),
 );
-// "In preparation" placeholders until more cases are published (fills a row of 3 on desktop).
-const SEALED = Math.max(0, 3 - cases.length);
+// Sealed folders until more cases are published: two rows of 3 on phones, one row of 6 on desktop.
+const SEALED = Math.max(0, 6 - cases.length);
 
 const jsonLd = {
   '@context': 'https://schema.org',

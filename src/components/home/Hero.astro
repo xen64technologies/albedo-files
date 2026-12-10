@@ -6,8 +6,13 @@ import { SITE } from '../../site.config';
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero__glow" aria-hidden="true"></div>
   <div class="hero__inner wrap">
-    <div class="hero__emblem h-in" style="--d:0.05s" aria-hidden="true">
+    <div class="hero__emblem h-in" style="--d:0.05s">
       <LegendArt name="eye" />
+      <!-- the red eye is the music switch -->
+      <button class="eye-btn" type="button" aria-pressed="false" aria-label="Play music" data-eye-sound>
+        <span class="eye-btn__ring" aria-hidden="true"></span>
+      </button>
+      <span class="eye-hint label" aria-hidden="true" data-eye-hint>&#9834; Tap the eye</span>
     </div>
     <p class="hero__kicker label h-in" style="--d:0.25s">MR ALBEDO presents</p>
     <h1 id="hero-title" class="hero__title h-in" style="--d:0.35s">Albedo <span>Files</span></h1>
@@ -51,6 +56,46 @@ import { SITE } from '../../site.config';
     margin: 0 0 calc(var(--ew) * 0.2);
     color: var(--ink);
   }
+  .hero__emblem { position: relative; }
+  /* tap target centred on the pupil (200, 245 in the drawing's 400 x 400 box) */
+  .eye-btn {
+    position: absolute;
+    left: 50%;
+    top: 61.25%;
+    width: 56px;
+    height: 56px;
+    translate: -50% -50%;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .eye-btn__ring {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--red);
+    opacity: 0;
+    animation: eye-ping 3.2s ease-out 3s infinite;
+  }
+  .eye-btn[aria-pressed='true'] .eye-btn__ring { animation-duration: 1.8s; animation-delay: 0s; box-shadow: 0 0 14px rgba(200, 16, 46, 0.7); }
+  .eye-btn:focus-visible { outline-offset: -4px; }
+  .eye-hint {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.35rem);
+    translate: -50% 0;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--bg);
+    white-space: nowrap;
+    font-size: 0.6rem;
+    color: var(--ink-faint);
+  }
+  .eye-hint.is-on { color: var(--red); }
+  @keyframes eye-ping { 0% { opacity: 0.9; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(1.9); } }
+
   .hero__kicker { margin: 0 0 0.9rem; letter-spacing: 0.4em; padding-left: 0.4em; }
   .hero__title {
     font-weight: 600;
@@ -80,5 +125,24 @@ import { SITE } from '../../site.config';
   .h-in { animation: hero-in 0.9s var(--ease) var(--d, 0s) both; }
   :global(html.splash) .h-in { animation-delay: calc(var(--d, 0s) + 2.2s); }
   @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
+  @media (prefers-reduced-motion: reduce) { .eye-btn__ring { animation: none; opacity: 0.7; } }
   @keyframes hero-breathe { from { opacity: 0.65; } to { opacity: 1; } }
 </style>
+
+<script>
+  // Tap the red eye: ambient music on/off. The audio code is only downloaded on the first tap.
+  const btn = document.querySelector<HTMLButtonElement>('[data-eye-sound]');
+  const hint = document.querySelector<HTMLElement>('[data-eye-hint]');
+  let mod: typeof import('../../scripts/sound') | null = null;
+  btn?.addEventListener('click', async () => {
+    mod ??= await import('../../scripts/sound');
+    const on = !mod.sound.enabled;
+    await mod.sound.setEnabled(on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
+    if (hint) {
+      hint.innerHTML = on ? '&#9834; Music on' : '&#9834; Tap the eye';
+      hint.classList.toggle('is-on', on);
+    }
+  });
+</script>

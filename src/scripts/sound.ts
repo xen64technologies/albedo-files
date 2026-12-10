@@ -32,13 +32,14 @@ class AmbientSound {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
 
     this.buildDrone();
+    this.buildMusic();
     return ctx;
   }
 
   private buildDrone() {
     const ctx = this.ctx!;
     this.droneGain = ctx.createGain();
-    this.droneGain.gain.value = 0.9;
+    this.droneGain.gain.value = 0.45;
 
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -93,6 +94,98 @@ class AmbientSound {
     lfo2.start();
   }
 
+  /* ---------- music: a slow, dark music-box melody over a minor chord pad ---------- */
+  private musicBus: GainNode | null = null;
+  private nextNote = 0;
+  private step = 0;
+  private melodyIdx = 2;
+
+  private buildMusic() {
+    const ctx = this.ctx!;
+    this.musicBus = ctx.createGain();
+    this.musicBus.gain.value = 0.55;
+    // a soft echo makes single notes feel like a big dark room
+    const delay = ctx.createDelay(2);
+    delay.delayTime.value = 0.48;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.38;
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = 1800;
+    this.musicBus.connect(this.master!);
+    this.musicBus.connect(delay);
+    delay.connect(tone).connect(fb).connect(delay);
+    tone.connect(this.master!);
+    // schedule a little ahead of time, so timing stays steady even if the page is busy
+    setInterval(() => this.schedule(), 200);
+  }
+
+  private schedule() {
+    const ctx = this.ctx;
+    if (!ctx || !this.enabled || ctx.state !== 'running') return;
+    if (this.nextNote < ctx.currentTime) this.nextNote = ctx.currentTime + 0.1;
+    const BEAT = 0.8; // seconds: slow
+    // A minor: Am - F - Dm - E, one chord per 8 beats
+    const chords = [[45, 52, 57, 60], [41, 48, 53, 57], [38, 45, 50, 53], [40, 47, 52, 56]];
+    const scale = [57, 60, 62, 64, 67, 69, 72, 74, 76]; // A minor pentatonic, A3..E5
+    while (this.nextNote < ctx.currentTime + 0.6) {
+      const t = this.nextNote;
+      const bar = Math.floor(this.step / 8) % chords.length;
+      if (this.step % 8 === 0) this.pad(chords[bar], t, BEAT * 8);
+      // melody: a gentle random walk, with rests
+      if (Math.random() < 0.62) {
+        this.melodyIdx = Math.max(0, Math.min(scale.length - 1, this.melodyIdx + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+        this.bell(scale[this.melodyIdx], t, 0.16);
+      }
+      this.step++;
+      this.nextNote += BEAT;
+    }
+  }
+
+  private hz(midi: number) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+  /** music-box note: sine + a soft octave, quick attack, long fade */
+  private bell(midi: number, t: number, vol: number) {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    g.connect(this.musicBus!);
+    for (const [mul, amp] of [[1, 1], [2, 0.25], [3.01, 0.08]] as const) {
+      const o = ctx.createOscillator();
+      o.frequency.value = this.hz(midi) * mul;
+      const og = ctx.createGain();
+      og.gain.value = amp;
+      o.connect(og).connect(g);
+      o.start(t);
+      o.stop(t + 2.7);
+    }
+  }
+
+  /** slow swelling chord under the melody */
+  private pad(notes: number[], t: number, dur: number) {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 1.6);
+    g.gain.setValueAtTime(0.05, t + dur - 1.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.6);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 700;
+    lp.connect(g).connect(this.musicBus!);
+    for (const n of notes) {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.value = this.hz(n);
+      o.detune.value = (Math.random() - 0.5) * 8;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + dur + 0.7);
+    }
+  }
+
   async setEnabled(on: boolean) {
     this.enabled = on;
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {}
@@ -102,7 +195,7 @@ class AmbientSound {
       const g = this.master!.gain;
       g.cancelScheduledValues(ctx.currentTime);
       g.setValueAtTime(g.value, ctx.currentTime);
-      g.linearRampToValueAtTime(0.32, ctx.currentTime + 2.5);
+      g.linearRampToValueAtTime(0.4, ctx.currentTime + 2);
     } else if (this.ctx && this.master) {
       const ctx = this.ctx;
       const g = this.master.gain;

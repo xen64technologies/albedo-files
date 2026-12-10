@@ -3,13 +3,12 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   cases: CollectionEntry<'cases'>[];
-  /** How many "in preparation" placeholders to show after the published files. */
+  /** How many sealed folders to show after the published files. */
   sealed: number;
 }
 const { cases, sealed } = Astro.props;
 const pad = (n: number) => String(n).padStart(3, '0');
 const verdictLabel = { explained: 'Explained', debated: 'Debated', unsolved: 'Unsolved' } as const;
-const pillarLabel = { science: 'Science', mythology: 'Mythology', paranormal: 'Paranormal' } as const;
 const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
 ---
 
@@ -18,78 +17,144 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
     <div class="section-head rv">
       <p class="label"><span class="label--red">02</span> / The archive</p>
       <h2 id="files-title">Case <em>files.</em></h2>
-      <p>One mystery per file: what happened, the evidence, the sources and a verdict.</p>
+      <p>Tap a folder to open it. Sealed files open here when the video goes live.</p>
     </div>
 
-    <ol class="files__list" role="list">
+    <ul class="folders rv" role="list">
       {cases.map((c) => (
-        <li class="file rv">
-          <div class="file__top">
-            <span class="label">File {pad(c.data.fileNo)} · {pillarLabel[c.data.pillar]}</span>
-            <span class={`chip chip--${c.data.verdict}`}>{verdictLabel[c.data.verdict]}</span>
-          </div>
-          <h3>{c.data.title}</h3>
-          <p class="file__meta label">{c.data.location.name} · {c.data.date.getUTCFullYear()}</p>
-          <p class="file__summary">{c.data.summary}</p>
-          <p class="file__soon label">Full file opening soon</p>
+        <li>
+          <button class="fold" type="button" data-open={`case-${c.data.slug}`}>
+            <svg class="fold__icon" viewBox="0 0 96 78" aria-hidden="true">
+              <path class="fold__back" d="M4 10a4 4 0 0 1 4-4h24l6 7h50a4 4 0 0 1 4 4v53a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
+              <rect class="fold__paper" x="12" y="14" width="72" height="44" rx="2" />
+              <path class="fold__lines" d="M20 21h40M20 26h28" />
+              <path class="fold__front" d="M4 26a4 4 0 0 1 4-4h80a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
+              <rect class="fold__tag" x="10" y="58" width="22" height="7" rx="1.5" />
+            </svg>
+            <span class="fold__no">File {pad(c.data.fileNo)}</span>
+            <span class="fold__title">{c.data.title}</span>
+          </button>
         </li>
       ))}
       {Array.from({ length: sealed }, (_, i) => (
-        <li class="file file--sealed rv">
-          <div class="file__top">
-            <span class="label">File {pad(nextNo + i)}</span>
-            <span class="chip chip--sealed">Sealed</span>
+        <li>
+          <div class="fold fold--sealed" aria-label={`File ${pad(nextNo + i)}, sealed`}>
+            <svg class="fold__icon" viewBox="0 0 96 78" aria-hidden="true">
+              <path class="fold__back" d="M4 10a4 4 0 0 1 4-4h24l6 7h50a4 4 0 0 1 4 4v53a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
+              <path class="fold__front" d="M4 26a4 4 0 0 1 4-4h80a4 4 0 0 1 4 4v42a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
+              <g class="fold__lock">
+                <path d="M42 45v-4a6 6 0 0 1 12 0v4" />
+                <rect x="39" y="45" width="18" height="13" rx="2" />
+              </g>
+            </svg>
+            <span class="fold__no">File {pad(nextNo + i)}</span>
+            <span class="fold__title">Sealed</span>
           </div>
-          <h3>In preparation</h3>
-          <p class="file__summary">The next case is being researched. It opens here and on the channel together.</p>
-          <div class="file__redact" aria-hidden="true"><i></i><i></i><i></i></div>
         </li>
       ))}
-    </ol>
+    </ul>
   </div>
+
+  {cases.map((c) => (
+    <dialog class="sheet" id={`case-${c.data.slug}`} aria-labelledby={`case-${c.data.slug}-title`}>
+      <div class="sheet__top">
+        <span class="label">File {pad(c.data.fileNo)}</span>
+        <span class={`chip chip--${c.data.verdict}`}>{verdictLabel[c.data.verdict]}</span>
+      </div>
+      <h3 id={`case-${c.data.slug}-title`}>{c.data.title}</h3>
+      <p class="sheet__meta label">{c.data.location.name} · {c.data.date.getUTCFullYear()}</p>
+      <p class="sheet__summary">{c.data.summary}</p>
+      <p class="sheet__soon label">Full file opening soon</p>
+      <form method="dialog"><button class="btn sheet__close">Close</button></form>
+    </dialog>
+  ))}
 </section>
 
 <style>
-  .files__list {
+  .folders {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem 0.6rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .file {
-    position: relative;
-    padding: 1.4rem 1.3rem 1.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+  @media (min-width: 640px) { .folders { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .folders { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 1rem; } }
+
+  .fold {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    text-align: center;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .fold:hover, .fold:focus-visible { background: rgba(233, 228, 214, 0.05); }
+  .fold__icon { width: min(76px, 100%); height: auto; margin-bottom: 0.2rem; overflow: visible; }
+  .fold__back { fill: #6d5636; }
+  .fold__paper { fill: #e9e4d6; transition: transform 0.3s var(--ease); }
+  .fold__lines { stroke: #9c9585; stroke-width: 2; stroke-linecap: round; fill: none; transition: transform 0.3s var(--ease); }
+  .fold__front { fill: #a3834f; }
+  .fold__tag { fill: var(--red); }
+  .fold:hover .fold__paper, .fold:hover .fold__lines, .fold:focus-visible .fold__paper, .fold:focus-visible .fold__lines { transform: translateY(-5px); }
+
+  .fold__no { font: 500 0.6rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+  .fold__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .fold--sealed { cursor: default; }
+  .fold--sealed:hover { background: none; }
+  .fold--sealed .fold__back { fill: #2b3037; }
+  .fold--sealed .fold__front { fill: #3a4048; }
+  .fold--sealed .fold__lock { fill: none; stroke: #8b8f95; stroke-width: 2.2; }
+  .fold--sealed .fold__no { color: var(--ink-faint); }
+  .fold--sealed .fold__title { color: var(--ink-faint); }
+
+  /* the opened file: a sheet from the bottom on phones, a centred card on desktop */
+  .sheet {
+    width: min(100%, 34rem);
+    max-height: 85svh;
+    margin: auto auto 0;
+    padding: 1.5rem 1.4rem max(1.4rem, env(safe-area-inset-bottom));
+    border: 1px solid var(--line-strong);
+    border-radius: 18px 18px 0 0;
     background: var(--bg-2);
+    color: var(--ink);
   }
-  .file::before {
-    /* the red margin line of a file folder */
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 1.4rem;
-    bottom: 1.4rem;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--red);
+  .sheet::backdrop { background: rgba(2, 3, 4, 0.7); }
+  .sheet[open] { animation: sheet-up 0.35s var(--ease); }
+  .sheet__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .sheet h3 { font-size: 2rem; margin: 1rem 0 0.4rem; }
+  .sheet__meta { margin: 0 0 1rem; color: var(--ink-faint); }
+  .sheet__summary { color: var(--ink-dim); margin: 0; }
+  .sheet__soon { margin: 1.2rem 0 1.2rem; color: var(--ink-faint); }
+  .sheet__close { width: 100%; }
+  @media (min-width: 640px) {
+    .sheet { margin: auto; border-radius: 18px; }
   }
-  .file__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .file h3 { font-size: clamp(1.8rem, 7vw, 2.3rem); margin: 1rem 0 0.4rem; }
-  .file__meta { margin: 0 0 0.9rem; color: var(--ink-faint); }
-  .file__summary { margin: 0; color: var(--ink-dim); }
-  .file__soon { margin: 1.1rem 0 0; color: var(--ink-faint); }
-
-  .file--sealed::before { background: var(--line-strong); }
-  .file--sealed h3 { color: var(--ink-dim); }
-  .file__redact { display: grid; gap: 0.45rem; margin-top: 1.1rem; }
-  .file__redact i { display: block; height: 0.7rem; border-radius: 2px; background: var(--bg-3); }
-  .file__redact i:nth-child(2) { width: 82%; }
-  .file__redact i:nth-child(3) { width: 58%; }
-
-  @media (min-width: 900px) {
-    .files__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .file { padding: 1.8rem 1.7rem 1.9rem; }
-  }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+    b.addEventListener('click', () => (document.getElementById(b.dataset.open!) as HTMLDialogElement | null)?.showModal()),
+  );
+  // tap outside the sheet closes it
+  document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) =>
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); }),
+  );
+</script>
