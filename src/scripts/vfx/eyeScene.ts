@@ -276,8 +276,9 @@ export interface EyeScene {
 
 export function createEyeScene(canvas: HTMLCanvasElement, opts: { lite: boolean }): EyeScene {
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  const dpr = Math.min(window.devicePixelRatio, opts.lite ? 1.25 : 1.5);
-  renderer.setPixelRatio(dpr * (opts.lite ? 0.75 : 0.9));
+  // phones: render at ~0.7x CSS resolution (it is soft, glowing art; the GPU cost drops ~5x vs device pixels)
+  const dpr = Math.min(window.devicePixelRatio, opts.lite ? 1 : 1.5);
+  renderer.setPixelRatio(dpr * (opts.lite ? 0.7 : 0.9));
   renderer.setClearColor(0x000000, 1);
 
   const scene = new Scene();
@@ -309,7 +310,7 @@ export function createEyeScene(canvas: HTMLCanvasElement, opts: { lite: boolean 
     vertexShader: vert,
     fragmentShader: frag,
     uniforms,
-    defines: { BLUR_N: opts.lite ? 4 : 8 },
+    defines: { BLUR_N: opts.lite ? 3 : 8 },
     depthTest: false,
   });
   scene.add(new Mesh(new PlaneGeometry(2, 2), mat));

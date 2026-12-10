@@ -307,6 +307,13 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
     .lg--moai .lg__label { left: auto; right: 0; translate: 0 0; }
   }
 
+  /* phones: the same scene without the GPU-heavy extras */
+  :global(html.lite) .lh :global(g[filter]) { filter: none; }       /* hand-drawn wobble + glow filter */
+  :global(html.lite) .lg.is-lit :global(.art) { filter: none; }
+  :global(html.lite) .lh :global(.art) { opacity: 0.95; }
+  :global(html.lite) .lh__beam { mix-blend-mode: normal; background: radial-gradient(circle, rgba(240, 228, 196, 0.06), transparent 65%); }
+  :global(html.lite) .lh__fog--1 { display: none; }
+
   @media (prefers-reduced-motion: reduce) {
     .lg__float, .lh__fog { animation: none; }
   }
@@ -330,12 +337,17 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
   let tx = W * 0.5, ty = H * 0.42, x = tx, y = ty; // light target / smoothed
   let mx = 0, my = 0, pmx = 0, pmy = 0; // parallax target / smoothed (-1..1)
   let running = true, raf = 0, entering = false;
+  let stale = false, measuredAt = 0; // legend positions are re-measured at most 4x a second
   const dolly = { v: 0 };
+  let lastIris = '';
   const settle = { v: 1 }; // parallax amount; held at 0 while we come out of the pupil
   const auto = coarse;
   if (coarse && hint) hint.textContent = 'The light is searching';
 
-  addEventListener('resize', () => { W = hero.clientWidth; H = hero.clientHeight; measure(); });
+  let lr = 220; // light radius in px, read once per resize (not every frame: that forced a style recalc)
+  const readLr = () => { lr = parseFloat(getComputedStyle(hero).getPropertyValue('--lr')) || 220; };
+  readLr();
+  addEventListener('resize', () => { W = hero.clientWidth; H = hero.clientHeight; readLr(); measure(); });
   // remember the pointer in screen space, so the light stays under it while the page scrolls
   let px = -1, py = -1;
   addEventListener('pointermove', (e) => {
@@ -416,14 +428,15 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
       // the eye watches the light
       const ex = Math.max(-1, Math.min(1, (x - W * 0.5) / (W * 0.4)));
       const ey = Math.max(-1, Math.min(1, (y - H * 0.31) / (H * 0.45)));
-      iris.setAttribute('transform', `translate(${(200 + ex * 15).toFixed(1)} ${(245 + ey * 7).toFixed(1)})`);
+      const it = `translate(${(200 + ex * 15).toFixed(1)} ${(245 + ey * 7).toFixed(1)})`;
+      if (it !== lastIris) { iris.setAttribute('transform', it); lastIris = it; }
     }
 
     // which legend is under the beam?
     // labels wait until the entrance has settled
     if (!entering) {
-      const r = parseFloat(getComputedStyle(hero).getPropertyValue('--lr')) || 220;
-      for (const c of centres) setLit(c.el, Math.hypot(c.cx - x, c.cy - y) < c.rad + r * 0.25);
+      if (stale && t - measuredAt > 250) { measure(); measuredAt = t; stale = false; }
+      for (const c of centres) setLit(c.el, Math.hypot(c.cx - x, c.cy - y) < c.rad + lr * 0.25);
     }
 
     if (running) raf = requestAnimationFrame(loop);
@@ -439,14 +452,16 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
   const dustCanvas = hero.querySelector<HTMLCanvasElement>('[data-dust]')!;
   if (!reduced) {
     const ctx = dustCanvas.getContext('2d')!;
-    const N = lite ? 26 : 60;
-    let dpr = Math.min(devicePixelRatio, 1.5);
+    const N = lite ? 16 : 60;
+    let dpr = lite ? 1 : Math.min(devicePixelRatio, 1.5);
     const size = () => { dustCanvas.width = W * dpr; dustCanvas.height = H * dpr; };
     size();
     addEventListener('resize', size);
     const P = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), r: 0.4 + Math.random() * 1.3, v: 0.004 + Math.random() * 0.01, p: Math.random() * 6.28 }));
+    let odd = false;
     const dust = (t: number) => {
-      if (running) {
+      odd = !odd;
+      if (running && (!lite || odd)) { // phones: 30 fps is plenty for slow dust
         const s = t / 1000;
         ctx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
         for (const d of P) {
@@ -530,7 +545,7 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
         .fromTo(others, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 2, stagger: { each: 0.07, from: 'random' }, ease: 'power2.out' }, 0.15)
         .fromTo(reveal[0], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1 }, 0.6)
         .set(reveal[1], { opacity: 1 }, 0.7)
-        .from(split.chars, { opacity: 0, yPercent: 30, filter: 'blur(14px)', duration: 1.5, stagger: 0.055, ease: 'expo.out' }, 0.7)
+        .from(split.chars, { opacity: 0, yPercent: 30, filter: lite ? 'none' : 'blur(14px)', duration: 1.5, stagger: 0.055, ease: 'expo.out' }, 0.7)
         .fromTo(reveal.slice(2), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 1.3)
         .add(() => { split.revert(); entering = false; hero.classList.remove('is-entering'); measure(); scrollOut(); gsap.to(settle, { v: 1, duration: 2, ease: 'sine.inOut' }); });
       setTimeout(blink, 9000);
@@ -543,7 +558,7 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
       .to(ball, { scaleY: 1, duration: 0.9, ease: 'power3.out' }, 1.4)
       .fromTo(reveal[0], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1 }, 0.5)
       .set(reveal[1], { opacity: 1 }, 0.6)
-      .from(split.chars, { opacity: 0, yPercent: 30, filter: 'blur(14px)', duration: 1.6, stagger: 0.06, ease: 'expo.out' }, 0.6)
+      .from(split.chars, { opacity: 0, yPercent: 30, filter: lite ? 'none' : 'blur(14px)', duration: 1.6, stagger: 0.06, ease: 'expo.out' }, 0.6)
       .fromTo(reveal.slice(2), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 1.3)
       .add(() => { split.revert(); entering = false; measure(); scrollOut(); });
     setTimeout(blink, 9000);
@@ -552,7 +567,7 @@ const depth = { far: 0.25, eye: 0.4, mid: 0.65, near: 1 };
 
   /* ============ scroll out: legends drift apart into the fog, the eye closes last ============ */
   function scrollOut() {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8, onUpdate: () => measure() } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8, onUpdate: () => { stale = true; } } });
     legends.filter((l) => l !== eye).forEach((l) => {
       const px = parseFloat(l.style.getPropertyValue('--x')) - 50;
       const py = parseFloat(l.style.getPropertyValue('--y')) - 40;
