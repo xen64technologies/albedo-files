@@ -1,0 +1,35 @@
+---
+const verdicts = [
+  { v: 'explained', name: 'Explained', text: 'Science has a well-evidenced answer, and it survives scrutiny.' },
+  { v: 'debated', name: 'Debated', text: 'Credible sources disagree, or the evidence points more than one way.' },
+  { v: 'unsolved', name: 'Unsolved', text: 'No explanation yet fits all of the evidence. The file stays open.' },
+] as const;
+---
+
+<section class="verdicts section" aria-labelledby="verdicts-title">
+  <div class="wrap">
+    <div class="section-head rv">
+      <p class="label"><span class="label--red">03</span> / How it works</p>
+      <h2 id="verdicts-title">Every file ends <em>with a verdict.</em></h2>
+      <p>Claims are checked against the evidence and every source is listed. Then the case gets one of three stamps.</p>
+    </div>
+    <ol class="verdicts__list" role="list">
+      {verdicts.map((x) => (
+        <li class="rv">
+          <span class={`chip chip--${x.v}`}>{x.name}</span>
+          <p>{x.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .verdicts__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .verdicts__list li { display: grid; gap: 0.7rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
+  .verdicts__list p { margin: 0; color: var(--ink-dim); }
+  .verdicts__list .chip { justify-self: start; }
+  @media (min-width: 760px) {
+    .verdicts__list li { grid-template-columns: 9rem 1fr; align-items: center; gap: 2rem; padding: 1.6rem 0; }
+  }
+</style>

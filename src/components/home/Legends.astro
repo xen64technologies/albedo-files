@@ -1,0 +1,103 @@
+---
+import LegendArt from './legends/LegendArt.astro';
+
+/**
+ * The famous legends, as simple cards. Phones: one swipeable row. Desktop: a grid.
+ * Every label says honestly what the evidence supports; nothing is stated as fact.
+ */
+type Art = Parameters<typeof LegendArt>[0]['name'];
+const legends: { art: Art; name: string; note: string; status: string; kind: string }[] = [
+  { art: 'bermuda', name: 'Bermuda Triangle', note: 'Famous for disappearances. Investigations found nothing unusual.', status: 'Legend', kind: 'legend' },
+  { art: 'ufo', name: 'Roswell, 1947', note: 'The US Air Force says it was a balloon project.', status: 'Conspiracy theory', kind: 'theory' },
+  { art: 'nessie', name: 'Loch Ness', note: 'Decades of sightings, no proof of a creature.', status: 'Unproven', kind: 'unproven' },
+  { art: 'pyramids', name: 'Pyramids of Giza', note: 'Built about 4,500 years ago. Exactly how is still studied.', status: 'Debated', kind: 'debated' },
+  { art: 'bigfoot', name: 'Bigfoot', note: 'Footprints and folklore, but no body.', status: 'Unproven', kind: 'unproven' },
+  { art: 'stonehenge', name: 'Stonehenge', note: 'Built in stages from about 3000 BC. Its purpose is debated.', status: 'Debated', kind: 'debated' },
+  { art: 'atlantis', name: 'Atlantis', note: 'A story told by Plato. No sunken city has been found.', status: 'Myth', kind: 'myth' },
+  { art: 'moai', name: 'Moai, Rapa Nui', note: 'How these statues were moved is still debated.', status: 'Debated', kind: 'debated' },
+  { art: 'fort', name: 'Bhangarh Fort', note: 'A ruined fort in Rajasthan, wrapped in curse stories.', status: 'Legend', kind: 'legend' },
+  { art: 'crop', name: 'Crop circles', note: 'Many have been shown to be made by people.', status: 'Explained', kind: 'explained' },
+];
+---
+
+<section id="legends" class="legends section" aria-labelledby="legends-title">
+  <div class="wrap">
+    <div class="section-head rv">
+      <p class="label"><span class="label--red">01</span> / Legends on file</p>
+      <h2 id="legends-title">The world's favourite <em>mysteries.</em></h2>
+      <p>Each one gets an honest label: what the evidence actually supports.</p>
+    </div>
+  </div>
+
+  <ul class="legends__row" role="list">
+    {legends.map((l) => (
+      <li class="lcard">
+        <div class={`lcard__art lcard__art--${l.art}`} aria-hidden="true"><LegendArt name={l.art} /></div>
+        <div class="lcard__body">
+          <span class={`chip chip--${l.kind}`}>{l.status}</span>
+          <h3>{l.name}</h3>
+          <p>{l.note}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="legends__hint label wrap" aria-hidden="true">Swipe &rarr;</p>
+</section>
+
+<style>
+  .legends__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(74vw, 280px);
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0.25rem var(--gutter) 1rem;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .legends__row::-webkit-scrollbar { display: none; }
+
+  .lcard {
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .lcard__art {
+    display: grid;
+    place-items: center;
+    height: 170px;
+    padding: 1.2rem 1.6rem;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% 60%, rgba(95, 140, 138, 0.1), transparent 70%);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden; /* some drawings reach past their own frame */
+  }
+  .lcard__art :global(.art) { width: 100%; height: 100%; }
+  .lcard__art--crop { color: var(--teal); }
+  .lcard__body { padding: 1.1rem 1.2rem 1.3rem; }
+  .lcard h3 { font-size: 1.6rem; margin: 0.8rem 0 0.35rem; }
+  .lcard p { margin: 0; font-size: 0.92rem; color: var(--ink-dim); line-height: 1.5; }
+
+  .legends__hint { margin: 0.2rem 0 0; color: var(--ink-faint); }
+
+  @media (min-width: 900px) {
+    .legends__row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      max-width: var(--maxw);
+      margin-inline: auto;
+      overflow: visible;
+    }
+    .lcard__art { height: 150px; }
+    .lcard h3 { font-size: 1.4rem; }
+    .legends__hint { display: none; }
+  }
+</style>

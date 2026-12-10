@@ -1,0 +1,102 @@
+---
+/**
+ * Splash (about 2.5 s, first visit of the session, homepage only).
+ * Pure CSS: a red rule draws, the title rises through it, the sheet lifts away like a file cover.
+ * No WebGL, no animation library: only opacity/transform, so it stays smooth on any phone.
+ * Shown only when Base.astro's inline script adds html.splash (never with reduced motion).
+ */
+---
+
+<div class="splash" data-splash aria-hidden="true">
+  <div class="splash__inner">
+    <p class="splash__kicker">MR ALBEDO</p>
+    <p class="splash__title"><span>Albedo Files</span></p>
+    <i class="splash__rule"></i>
+    <p class="splash__tag">Every legend has a file</p>
+  </div>
+  <p class="splash__skip">Tap to skip</p>
+</div>
+
+<style>
+  .splash { display: none; }
+  :global(html.splash) .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    animation: sp-lift 0.75s cubic-bezier(0.7, 0, 0.2, 1) 2.05s both;
+    will-change: transform;
+  }
+  :global(html.splash-lock) body { overflow: hidden; }
+
+  .splash__inner { display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
+  .splash__kicker {
+    margin: 0 0 1rem;
+    font: 500 0.68rem/1 var(--f-mono);
+    letter-spacing: 0.5em;
+    padding-left: 0.5em;
+    color: var(--ink-dim);
+    animation: sp-fade 0.6s ease-out 0.2s both;
+  }
+  /* the title rises out from behind the red rule */
+  .splash__title { margin: 0; overflow: hidden; padding: 0 0.1em 0.06em; }
+  .splash__title span {
+    display: block;
+    font: 600 clamp(2.9rem, 13vw, 6rem) / 1 var(--f-display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    animation: sp-rise 0.9s var(--ease) 0.55s both;
+  }
+  .splash__rule {
+    display: block;
+    width: min(76vw, 420px);
+    height: 1px;
+    margin: 0.9rem 0 1.1rem;
+    background: var(--red);
+    transform-origin: 50% 50%;
+    animation: sp-draw 0.8s var(--ease) 0.25s both;
+  }
+  .splash__tag {
+    margin: 0;
+    font: italic 500 1.15rem/1.2 var(--f-display);
+    color: var(--ink-dim);
+    animation: sp-fade 0.7s ease-out 1.05s both;
+  }
+  .splash__skip {
+    position: absolute;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font: 400 0.62rem/1 var(--f-mono);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    animation: sp-fade 0.5s ease-out 0.8s both;
+  }
+
+  /* skipping: lift away right now */
+  :global(html.splash) .splash.is-skipping { animation: sp-lift 0.45s cubic-bezier(0.7, 0, 0.2, 1) both; }
+
+  @keyframes sp-fade { from { opacity: 0; } }
+  @keyframes sp-rise { from { transform: translateY(105%); } }
+  @keyframes sp-draw { from { transform: scaleX(0); } }
+  @keyframes sp-lift { to { transform: translateY(-100%); } }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-splash]');
+  const html = document.documentElement;
+  if (el && html.classList.contains('splash')) {
+    html.classList.add('splash-lock');
+    const done = () => { html.classList.remove('splash-lock'); el.remove(); };
+    el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName.includes('sp-lift')) done(); });
+    const skip = () => el.classList.add('is-skipping');
+    el.addEventListener('click', skip);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip(); }, { once: true });
+    setTimeout(done, 4000); // safety net if animations never run
+  } else el?.remove();
+</script>

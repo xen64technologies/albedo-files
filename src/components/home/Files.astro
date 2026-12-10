@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  cases: CollectionEntry<'cases'>[];
+  /** How many "in preparation" placeholders to show after the published files. */
+  sealed: number;
+}
+const { cases, sealed } = Astro.props;
+const pad = (n: number) => String(n).padStart(3, '0');
+const verdictLabel = { explained: 'Explained', debated: 'Debated', unsolved: 'Unsolved' } as const;
+const pillarLabel = { science: 'Science', mythology: 'Mythology', paranormal: 'Paranormal' } as const;
+const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
+---
+
+<section id="files" class="files section" aria-labelledby="files-title">
+  <div class="wrap">
+    <div class="section-head rv">
+      <p class="label"><span class="label--red">02</span> / The archive</p>
+      <h2 id="files-title">Case <em>files.</em></h2>
+      <p>One mystery per file: what happened, the evidence, the sources and a verdict.</p>
+    </div>
+
+    <ol class="files__list" role="list">
+      {cases.map((c) => (
+        <li class="file rv">
+          <div class="file__top">
+            <span class="label">File {pad(c.data.fileNo)} · {pillarLabel[c.data.pillar]}</span>
+            <span class={`chip chip--${c.data.verdict}`}>{verdictLabel[c.data.verdict]}</span>
+          </div>
+          <h3>{c.data.title}</h3>
+          <p class="file__meta label">{c.data.location.name} · {c.data.date.getUTCFullYear()}</p>
+          <p class="file__summary">{c.data.summary}</p>
+          <p class="file__soon label">Full file opening soon</p>
+        </li>
+      ))}
+      {Array.from({ length: sealed }, (_, i) => (
+        <li class="file file--sealed rv">
+          <div class="file__top">
+            <span class="label">File {pad(nextNo + i)}</span>
+            <span class="chip chip--sealed">Sealed</span>
+          </div>
+          <h3>In preparation</h3>
+          <p class="file__summary">The next case is being researched. It opens here and on the channel together.</p>
+          <div class="file__redact" aria-hidden="true"><i></i><i></i><i></i></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .files__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .file {
+    position: relative;
+    padding: 1.4rem 1.3rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .file::before {
+    /* the red margin line of a file folder */
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--red);
+  }
+  .file__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .file h3 { font-size: clamp(1.8rem, 7vw, 2.3rem); margin: 1rem 0 0.4rem; }
+  .file__meta { margin: 0 0 0.9rem; color: var(--ink-faint); }
+  .file__summary { margin: 0; color: var(--ink-dim); }
+  .file__soon { margin: 1.1rem 0 0; color: var(--ink-faint); }
+
+  .file--sealed::before { background: var(--line-strong); }
+  .file--sealed h3 { color: var(--ink-dim); }
+  .file__redact { display: grid; gap: 0.45rem; margin-top: 1.1rem; }
+  .file__redact i { display: block; height: 0.7rem; border-radius: 2px; background: var(--bg-3); }
+  .file__redact i:nth-child(2) { width: 82%; }
+  .file__redact i:nth-child(3) { width: 58%; }
+
+  @media (min-width: 900px) {
+    .files__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .file { padding: 1.8rem 1.7rem 1.9rem; }
+  }
+</style>

@@ -9,7 +9,7 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
-  /** Homepage only: allow the cinematic intro on first visit of the session. */
+  /** Homepage only: allow the splash on the first visit of the session. */
   intro?: boolean;
   jsonLd?: Record<string, unknown>;
 }
@@ -57,44 +57,42 @@ const ogImage = new URL(url(image), Astro.site);
     <meta name="twitter:image" content={ogImage} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    {/* Decide BEFORE first paint whether the intro plays, so nothing flashes. */}
+    {/* Decide BEFORE first paint whether the splash plays (once per session), so nothing flashes. */}
     <script is:inline>
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
-        // phones and small screens get the lighter effects (decided before first paint)
-        if (matchMedia('(pointer: coarse)').matches || innerWidth < 768) d.classList.add('lite');
         try {
           var q = new URLSearchParams(location.search);
           if (q.has('intro')) sessionStorage.removeItem('albedo-intro');
-          if (d.hasAttribute('data-intro-eligible') && !q.has('nointro') && !sessionStorage.getItem('albedo-intro')) {
-            d.setAttribute('data-intro', 'play');
+          var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (d.hasAttribute('data-intro-eligible') && !still && !q.has('nointro') && !sessionStorage.getItem('albedo-intro')) {
+            d.classList.add('splash');
+            sessionStorage.setItem('albedo-intro', '1');
           }
         } catch (e) {}
       })();
     </script>
-    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot name="intro" />
     <Header />
-    <div class="ground-fog" aria-hidden="true">
-      <div class="ground-fog__layer"></div>
-      <div class="ground-fog__layer ground-fog__layer--2"></div>
-    </div>
-    <main id="main" class="page" tabindex="-1">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
-    <div class="vignette" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
 
     <script>
-      import { initScroll } from '../scripts/motion';
-      import { initRareGlitches } from '../scripts/glitch';
-      initScroll();
-      initRareGlitches();
+      // Fade sections in as they arrive. Content is visible without JS (see .rv in global.css).
+      const items = document.querySelectorAll('.rv');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        items.forEach((el) => io.observe(el));
+      } else items.forEach((el) => el.classList.add('in'));
     </script>
   </body>
 </html>
