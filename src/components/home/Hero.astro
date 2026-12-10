@@ -1,37 +1,67 @@
 ---
 import LegendArt from './legends/LegendArt.astro';
 import { SITE } from '../../site.config';
+import { url } from '../../lib/url';
 
 /*
  * The hero is the locked door of the archive.
  * 1. While html.locked is set (Base.astro), only this section exists and nothing scrolls.
  * 2. "Open the archive" turns to smoke and asks for the eye.
- * 3. The red eye is the key: darkness spreads out from the pupil, the other legends surface in it,
- *    then the archive unlocks and the page glides down to the case files. Music starts with it.
+ * 3. The red eye is the key: darkness spreads out from the pupil and warms into old parchment.
+ *    Ink drops land and bloom into blots, each revealing a legend, while three layers drift
+ *    left to right at different speeds. Then a dark key turns and the darkness swipes down to the files.
  * After that the eye is the music switch.
  * Every legend label says honestly what the evidence supports; nothing is stated as fact.
+ * The pictures are AI illustrations, and each one says so.
  */
-type Art = Parameters<typeof LegendArt>[0]['name'];
-const legends: { art: Art; name: string; status: string; kind: string }[] = [
-  { art: 'bermuda', name: 'Bermuda Triangle', status: 'Legend', kind: 'legend' },
-  { art: 'ufo', name: 'Roswell 1947', status: 'Theory', kind: 'theory' },
-  { art: 'nessie', name: 'Loch Ness', status: 'Unproven', kind: 'unproven' },
-  { art: 'pyramids', name: 'Giza', status: 'Debated', kind: 'debated' },
-  { art: 'bigfoot', name: 'Bigfoot', status: 'Unproven', kind: 'unproven' },
-  { art: 'stonehenge', name: 'Stonehenge', status: 'Debated', kind: 'debated' },
-  { art: 'atlantis', name: 'Atlantis', status: 'Myth', kind: 'myth' },
-  { art: 'moai', name: 'Moai', status: 'Debated', kind: 'debated' },
-  { art: 'fort', name: 'Bhangarh Fort', status: 'Legend', kind: 'legend' },
-  { art: 'crop', name: 'Crop circles', status: 'Explained', kind: 'explained' },
+type Legend = { id: string; name: string; status: string; kind: string; note?: string };
+const legends: Legend[] = [
+  { id: 'bermuda', name: 'Bermuda Triangle', status: 'Legend', kind: 'legend', note: 'no more losses than any busy sea' },
+  { id: 'nessie', name: 'Loch Ness', status: 'Unproven', kind: 'unproven', note: 'many sightings, no body' },
+  { id: 'roswell', name: 'Roswell 1947', status: 'Conspiracy theory', kind: 'theory', note: 'US Air Force: a balloon project' },
+  { id: 'bigfoot', name: 'Bigfoot', status: 'Unproven', kind: 'unproven', note: 'footprints, but no bones' },
+  { id: 'giza', name: 'Pyramids of Giza', status: 'Debated', kind: 'debated', note: 'built about 4,500 years ago' },
+  { id: 'annabelle', name: 'Annabelle', status: 'Legend', kind: 'legend', note: 'the haunting was never shown' },
+  { id: 'illuminati', name: 'Illuminati', status: 'Conspiracy theory', kind: 'theory', note: 'a real society, banned in 1785' },
+  { id: 'crop', name: 'Crop circles', status: 'Explained', kind: 'explained', note: 'many were made by people' },
+  { id: 'mummy', name: "Mummy's curse", status: 'Legend', kind: 'legend', note: 'the curse grew in 1920s newspapers' },
+  { id: 'mermaid', name: 'Mermaids', status: 'Myth', kind: 'myth' },
+  { id: 'stonehenge', name: 'Stonehenge', status: 'Debated', kind: 'debated' },
+  { id: 'mirror', name: 'Mirror dimensions', status: 'Speculation', kind: 'theory' },
+  { id: 'blackhole', name: 'Black holes', status: 'Confirmed', kind: 'explained' },
+  { id: 'moai', name: 'Moai', status: 'Debated', kind: 'debated' },
+];
+const byId = (...ids: string[]) => ids.map((id) => legends.find((l) => l.id === id)!);
+// three depths: far (small, slow) to near (large, fast). Order = order they enter from the left.
+const rows = [
+  { depth: 'back', items: byId('stonehenge', 'mermaid', 'blackhole', 'mirror', 'moai') },
+  { depth: 'mid', items: byId('giza', 'annabelle', 'illuminati', 'crop', 'mummy') },
+  { depth: 'front', items: byId('bermuda', 'nessie', 'roswell', 'bigfoot') },
 ];
 
-// three depths for the parallax: far (small, dim, slow) to near (large, bright, fast)
-const pick = (...names: Art[]) => names.map((n) => legends.find((l) => l.art === n)!);
-const lanes = [
-  { depth: 'back', items: pick('stonehenge', 'atlantis', 'moai'), x0: [-14, 26, 66], dx: 16, w: 'min(17vw, 140px)', delay: 0.1 },
-  { depth: 'mid', items: pick('pyramids', 'ufo', 'fort', 'crop'), x0: [-40, -4, 32, 68], dx: 34, w: 'min(25vw, 170px)', delay: 0.25 },
-  { depth: 'front', items: pick('bermuda', 'nessie', 'bigfoot'), x0: [-78, -24, 30], dx: 60, w: 'min(40vw, 240px)', delay: 0 },
-];
+// Ink blots: rough, splashy outlines drawn once at build time and used as masks.
+function blot(seed: number) {
+  let s = seed;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
+  const n = 140;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    let r = 0.84 + 0.07 * Math.sin(3 * a + ph[0]) + 0.045 * Math.sin(7 * a + ph[1]) + 0.025 * Math.sin(15 * a + ph[2]);
+    r += rnd() < 0.14 ? rnd() * 0.13 : -rnd() * 0.035; // ragged edge with little spikes
+    d += `${i ? 'L' : 'M'}${(50 + Math.cos(a) * r * 44).toFixed(1)} ${(50 + Math.sin(a) * r * 44).toFixed(1)}`;
+  }
+  let dots = '';
+  for (let k = 0; k < 7; k++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 1.0 + rnd() * 0.1;
+    dots += `<circle cx="${(50 + Math.cos(a) * r * 44).toFixed(1)}" cy="${(50 + Math.sin(a) * r * 44).toFixed(1)}" r="${(0.6 + rnd() * 1.4).toFixed(1)}"/>`;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}Z"/>${dots}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+const blots = [blot(11), blot(29), blot(47), blot(83)];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
@@ -63,36 +93,37 @@ const lanes = [
     <p class="sr-only" aria-live="polite" data-hero-status></p>
   </div>
 
-  <!-- the darkness behind the eye: a short documentary sequence -->
+  <!-- the darkness behind the eye, then the archive on old parchment -->
   <div class="void" data-void hidden data-captions={JSON.stringify(legends.map((l) => `${l.name} \u00b7 ${l.status}`))}>
     <div class="void__shadow" data-void-shadow></div>
-    <div class="dg" aria-hidden="true">
-      <div class="dg__scene">
-        <div class="dg__grid"></div>
-        {lanes.map((lane) =>
-          lane.items.map((l, i) => (
-            <div class={`pl pl--${lane.depth}`} style={`--x0:${lane.x0[i]}vw;--dx:${lane.dx}vw;--w:${lane.w};--fd:${(0.5 + i * 0.18 + lane.delay).toFixed(2)}s`}>
-              <div class="pl__in">
-                <span class="pl__art"><LegendArt name={l.art} /></span>
-                {lane.depth !== 'back' && (
-                  <span class="pl__cap">
-                    <span class="pl__name">{l.name}</span>
-                    <span class={`pl__tag pl__tag--${l.kind}`}>{l.status}</span>
-                  </span>
-                )}
-              </div>
-            </div>
-          )),
-        )}
-      </div>
-      <i class="dg__bar dg__bar--top"></i>
-      <i class="dg__bar dg__bar--bot"></i>
-      <p class="dg__hud dg__hud--l"><b></b>Albedo Files &middot; Archive</p>
-      <p class="dg__hud dg__hud--r" data-tc>00:00:00:00</p>
-      <div class="dg__lower">
-        <i class="dg__rule"></i>
-        <p class="dg__title">The eye is open</p>
-        <p class="dg__sub" data-sub>{legends[0].name} &middot; {legends[0].status}</p>
+    <div class="vp" aria-hidden="true">
+      <div class="vp__paper" style={`background-image:url(${url('/img/paper.webp')})`}></div>
+      <div class="vp__leak"></div>
+      {rows.map((row, r) => (
+        <div class={`vrow vrow--${row.depth}`}>
+          <div class="vrow__track">
+            {row.items.map((l, i) => (
+              <figure class="ink" data-ink style={`--blot:${blots[(r + i) % blots.length]};--o:${[48, 56, 42, 60][(r + i) % 4]}% ${[52, 44, 58, 50][(r * 2 + i) % 4]}%`}>
+                <span class="ink__drops"><i></i><i></i><i></i></span>
+                <span class="ink__rim"></span>
+                <span class="ink__pic"><img data-src={url(`/img/legends/${l.id}.webp`)} alt="" decoding="async" width="960" height="640" /></span>
+                <figcaption class="ink__cap">
+                  <span class="ink__name">{l.name}</span>
+                  <span class={`ink__tag ink__tag--${l.kind}`}>{l.status}</span>
+                  {row.depth === 'front' && l.note && <span class="ink__note">{l.note}</span>}
+                  <span class="ink__ai">AI illustration</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div class="vp__dust"></div>
+      <div class="vp__vignette"></div>
+      <div class="vp__lower">
+        <i class="vp__rule"></i>
+        <p class="vp__title">The eye is open</p>
+        <p class="vp__sub" data-sub>{legends[0].name} &middot; {legends[0].status}</p>
       </div>
       <div class="dg__key">
         <i class="dg__keyglow"></i>
@@ -270,83 +301,118 @@ const lanes = [
   /* the end: the whole darkness swipes down, the archive is underneath */
   .void.is-swipe { transform: translateY(100%); transition: transform 0.9s cubic-bezier(0.7, 0, 0.25, 1); }
 
-  /* ---- documentary sequence: everything is transform/opacity, so it runs on the compositor ---- */
-  .dg { position: absolute; inset: 0; }
-  .dg__scene { position: absolute; inset: 0; opacity: 0; transform-origin: 50% 45%; }
-  .void.is-on .dg__scene { animation: v-in 0.8s ease-out 0.45s both, push 7s linear 0.45s both; }
-  .void.is-key .dg__scene { opacity: 0; transition: opacity 0.6s ease; animation: none; }
-  @keyframes push { from { transform: scale(1); } to { transform: scale(1.08); } }
-
-  /* far layer: survey grid sliding slowly */
-  .dg__grid {
+  /* ---- the archive on parchment: everything moves with transform/opacity only ---- */
+  .vp { position: absolute; inset: 0; opacity: 0; color: #2a1b10; }
+  .void.is-on .vp { animation: v-in 0.9s ease-out 0.85s both; }
+  .vp__paper {
     position: absolute;
-    inset: 0 -20vw;
+    inset: -8%;
+    background: #c9a978 center / cover no-repeat;
+    transform: translateX(-2%) rotate(-0.6deg);
+  }
+  .void.is-on .vp__paper { animation: paper 9s linear 0.85s both; }
+  @keyframes paper { to { transform: translateX(2%) rotate(0.5deg) scale(1.04); } }
+  /* warm light leak drifting across */
+  .vp__leak {
+    position: absolute;
+    inset: -20%;
     background:
-      repeating-linear-gradient(90deg, rgba(233, 228, 214, 0.05) 0 1px, transparent 1px 12vw),
-      linear-gradient(180deg, transparent 0 63%, rgba(200, 16, 46, 0.16) 63% calc(63% + 1px), transparent calc(63% + 1px));
+      radial-gradient(40% 35% at 20% 30%, rgba(255, 150, 60, 0.42), transparent 70%),
+      radial-gradient(35% 30% at 85% 75%, rgba(255, 110, 40, 0.3), transparent 70%);
   }
-  .void.is-on .dg__grid { animation: drift 7s linear both; }
-  @keyframes drift { from { transform: translateX(-6vw); } to { transform: translateX(6vw); } }
-
-  /* the legends: three depths moving left to right at three speeds */
-  .pl { position: absolute; left: 0; width: var(--w); transform: translateX(var(--x0)); }
-  .void.is-on .pl { animation: lane 7s linear 0.3s both; }
-  @keyframes lane { from { transform: translateX(var(--x0)); } to { transform: translateX(calc(var(--x0) + var(--dx))); } }
-  .pl__in { opacity: 0; }
-  .void.is-on .pl__in { animation: pl-in 1s ease-out var(--fd) both; }
-  @keyframes pl-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-  .pl__art { display: block; color: var(--ink); }
-  .pl__art :global(svg) { width: 100%; height: auto; }
-  .pl__art :global(svg *) { vector-effect: non-scaling-stroke; }
-  .pl--back { top: 13svh; }
-  .pl--mid { top: 24svh; }
-  .pl--front { top: 41svh; }
-  @media (min-width: 900px) {
-    .pl--back { top: 11svh; }
-    .pl--mid { top: 19svh; }
-    .pl--front { top: 46svh; }
+  .void.is-on .vp__leak { animation: leak 9s ease-in-out 0.85s both; }
+  @keyframes leak {
+    0% { opacity: 0.4; transform: translateX(-6%); }
+    50% { opacity: 1; }
+    100% { opacity: 0.55; transform: translateX(8%); }
   }
-  .pl--back .pl__art { opacity: 0.3; }
-  .pl--mid .pl__art { opacity: 0.68; }
-  .pl__cap { display: grid; gap: 0.25rem; margin-top: 0.45rem; padding-left: 0.6rem; border-left: 1px solid var(--red); text-align: left; }
-  .pl__name { font: 500 0.7rem/1.1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
-  .pl--mid .pl__name { font-size: 0.58rem; color: var(--ink-dim); }
-  .pl__tag { font: 500 0.55rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #e26a7b; }
-  .pl__tag--debated { color: var(--amber); }
-  .pl__tag--explained { color: var(--teal); }
-
-  /* cinema bars, HUD, lower third */
-  .dg__bar { position: absolute; left: 0; right: 0; height: 9svh; background: #000; transform: scaleY(0); }
-  .dg__bar--top { top: 0; transform-origin: top; }
-  .dg__bar--bot { bottom: 0; transform-origin: bottom; }
-  .void.is-on .dg__bar { animation: bar 0.7s var(--ease) 0.5s both; }
-  @keyframes bar { to { transform: scaleY(1); } }
-  .dg__hud {
+  .vp__dust {
     position: absolute;
-    top: calc(4.5svh - 0.4rem);
-    margin: 0;
-    font: 500 0.58rem/1 var(--f-mono);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    opacity: 0;
+    inset: 0 0 -30%;
+    background-image:
+      radial-gradient(circle, rgba(255, 240, 210, 0.8) 0 1px, transparent 1.5px),
+      radial-gradient(circle, rgba(255, 240, 210, 0.55) 0 1px, transparent 1.5px);
+    background-size: 97px 131px, 163px 89px;
+    background-position: 0 0, 40px 60px;
+    pointer-events: none;
   }
-  .dg__hud--l { left: var(--gutter); display: flex; align-items: center; gap: 0.5rem; }
-  .dg__hud--l b { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: rec 1.4s steps(1) infinite; }
-  .dg__hud--r { right: var(--gutter); font-variant-numeric: tabular-nums; }
-  .void.is-on .dg__hud { animation: v-in 0.5s ease-out 0.9s both; }
-  @keyframes rec { 50% { opacity: 0.25; } }
+  .void.is-on .vp__dust { animation: dust 9s linear both; }
+  @keyframes dust { to { transform: translateY(-22%); } }
+  .vp__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 45%, rgba(25, 12, 4, 0.78)); pointer-events: none; }
 
-  .dg__lower { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(9svh + 1.6rem); text-align: left; }
-  .dg__rule { display: block; width: 3.2rem; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; }
-  .void.is-on .dg__rule { animation: wipe 0.6s var(--ease) 1s both; }
+  /* three rows of ink-blot pictures; each row slides left to right at its own speed (parallax) */
+  .vrow { position: absolute; left: 0; right: 0; --gap: 4vw; }
+  .vrow--back { top: 8svh; --w: 44vw; --lead: 96vw; --travel: 130vw; }
+  .vrow--mid { top: 27.5svh; --w: 56vw; --lead: 98vw; --travel: 200vw; }
+  .vrow--front { top: 52svh; --w: 74vw; --lead: 100vw; --travel: 250vw; }
+  .vrow__track {
+    position: absolute;
+    top: 0;
+    right: calc(100% - var(--lead));
+    display: flex;
+    flex-direction: row-reverse;
+    gap: var(--gap);
+  }
+  .void.is-on .vrow__track { animation: track 8.2s linear 0.7s both; }
+  @keyframes track { from { transform: translateX(0); } to { transform: translateX(var(--travel)); } }
+  @media (min-width: 900px) {
+    .vrow { --gap: 5vw; }
+    .vrow--back { top: 4svh; --w: 220px; --travel: 22vw; }
+    .vrow--mid { top: 29svh; --w: 280px; --travel: 36vw; }
+    .vrow--front { top: 54svh; --w: 320px; --travel: 52vw; }
+  }
+
+  .ink { position: relative; flex: none; width: var(--w); margin: 0; }
+  .ink__pic, .ink__rim { display: block; aspect-ratio: 3 / 2; transform: scale(0.06); opacity: 0; transform-origin: var(--o); }
+  .ink__pic { position: relative; -webkit-mask: var(--blot) 0 0 / 100% 100% no-repeat; mask: var(--blot) 0 0 / 100% 100% no-repeat; }
+  .ink__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* a darker, slightly larger copy of the blot behind the picture: the wet ink edge */
+  .ink__rim { position: absolute; inset: 0 0 auto; background: #3b2312; -webkit-mask: var(--blot) 0 0 / 100% 100% no-repeat; mask: var(--blot) 0 0 / 100% 100% no-repeat; }
+  .ink.is-in .ink__rim { animation: bloom-rim 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both; }
+  .ink.is-in .ink__pic { animation: bloom 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.32s both; }
+  @keyframes bloom { 0% { opacity: 0; transform: scale(0.06); } 12% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes bloom-rim { 0% { opacity: 0; transform: scale(0.06); } 12% { opacity: 0.9; } 100% { opacity: 0.8; transform: scale(1.035); } }
+  /* the first drops land, then the blot swallows them */
+  .ink__drops i {
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #4a2c16, #24140a 70%);
+    transform: scale(0);
+  }
+  .ink__drops i:nth-child(1) { left: calc(var(--o) - 4%); top: 40%; }
+  .ink__drops i:nth-child(2) { left: 22%; top: 24%; width: 6%; }
+  .ink__drops i:nth-child(3) { left: 70%; top: 58%; width: 7%; }
+  .ink.is-in .ink__drops i { animation: drop 0.9s ease-out both; }
+  .ink.is-in .ink__drops i:nth-child(2) { animation-delay: 0.1s; }
+  .ink.is-in .ink__drops i:nth-child(3) { animation-delay: 0.18s; }
+  @keyframes drop { 0% { transform: scale(0); opacity: 1; } 25% { transform: scale(1.15); } 40% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+  .ink__cap { display: grid; gap: 0.2rem; margin-top: 0.35rem; opacity: 0; }
+  .ink.is-in .ink__cap { animation: rise 0.8s var(--ease) 0.9s both; }
+  .ink__name { font: 600 clamp(1.05rem, 4.6vw, 1.5rem)/1 var(--f-display); letter-spacing: 0.06em; text-transform: uppercase; color: #2a1b10; }
+  .vrow--back .ink__name { font-size: clamp(0.72rem, 3vw, 0.95rem); }
+  .vrow--mid .ink__name { font-size: clamp(0.85rem, 3.6vw, 1.15rem); }
+  .ink__tag { font: 600 0.55rem/1 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: #9b1022; }
+  .ink__tag--debated { color: #7a5200; }
+  .ink__tag--explained { color: #2f5a57; }
+  .ink__note { font: italic 500 1rem/1.1 var(--f-display); color: #4a3220; }
+  .ink__ai { font: 500 0.46rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42, 27, 16, 0.55); }
+  .vrow--back .ink { opacity: 0.85; }
+
+  /* lower third, in ink on the paper */
+  .vp__lower { position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(1.4rem, env(safe-area-inset-bottom)); text-align: left; }
+  .vp__rule { display: block; width: 3.2rem; height: 3px; background: #9b1022; transform: scaleX(0); transform-origin: left; }
+  .void.is-on .vp__rule { animation: wipe 0.6s var(--ease) 1.3s both; }
   @keyframes wipe { to { transform: scaleX(1); } }
-  .dg__title { margin: 0.7rem 0 0.3rem; font: 600 clamp(1.9rem, 8vw, 3.4rem)/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; opacity: 0; }
-  .dg__sub { margin: 0; font: 500 0.66rem/1.3 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim); opacity: 0; }
-  .void.is-on .dg__title { animation: rise 0.8s var(--ease) 1.15s both; }
-  .void.is-on .dg__sub { animation: v-in 0.6s ease-out 1.5s both; }
+  .vp__title { margin: 0.6rem 0 0.25rem; font: 600 clamp(1.8rem, 8vw, 3.2rem)/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.05em; color: #f3e6cc; text-shadow: 0 2px 14px rgba(20, 8, 2, 0.8); opacity: 0; }
+  .vp__sub { margin: 0; font: 600 0.64rem/1.3 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: #e9d3ad; text-shadow: 0 1px 8px rgba(20, 8, 2, 0.9); opacity: 0; }
+  .void.is-on .vp__title { animation: rise 0.8s var(--ease) 1.45s both; }
+  .void.is-on .vp__sub { animation: v-in 0.6s ease-out 1.8s both; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .void.is-key .dg__lower, .void.is-key .dg__hud { opacity: 0; transition: opacity 0.5s ease; animation: none; }
+  /* the pictures clear away before the key */
+  .void.is-key .vrow, .void.is-key .vp__lower { opacity: 0; transition: opacity 0.6s ease; }
 
   /* the dark key: appears, slides into the lock, turns, then the camera rushes through it */
   .dg__key { position: absolute; left: 50%; top: 46%; width: min(66vw, 360px); translate: -21.15% -50%; opacity: 0; transform-origin: 21.15% 50%; }
@@ -357,7 +423,7 @@ const lanes = [
     width: 160%;
     aspect-ratio: 1;
     translate: -50% -50%;
-    background: radial-gradient(closest-side, rgba(200, 16, 46, 0.32), rgba(200, 16, 46, 0.07) 55%, transparent);
+    background: radial-gradient(closest-side, rgba(40, 14, 4, 0.55), rgba(40, 14, 4, 0.15) 55%, transparent);
   }
   .dg__keysvg { position: relative; display: block; width: 100%; height: auto; overflow: visible; transform-origin: 21.15% 50%; }
   .key__body { fill: #0c0d11; stroke: rgba(200, 16, 46, 0.85); stroke-width: 1.6; }
@@ -388,8 +454,10 @@ const lanes = [
     .eye-btn__ring, .hero.is-calling .eye-btn__ring { animation: none; opacity: 0.7; }
     .hero.is-calling .eye-hint, .hero.is-nudge .hero__emblem, .arch.is-smoked .arch__smoke i { animation: none; }
     .void.is-on .void__shadow { transform: scale(var(--s, 12)); transition: none; }
-    .void.is-on .dg__scene, .void.is-on .pl__in, .void.is-on .dg__hud, .void.is-on .dg__title, .void.is-on .dg__sub { animation: v-in 0.3s linear both; }
-    .void.is-on .pl, .void.is-on .dg__grid { animation: none; }
+    .void.is-on .vp, .void.is-on .vp__title, .void.is-on .vp__sub, .ink.is-in .ink__cap { animation: v-in 0.3s linear both; }
+    .void.is-on .vrow__track, .void.is-on .vp__paper, .void.is-on .vp__leak, .void.is-on .vp__dust, .ink.is-in .ink__drops i { animation: none; }
+    .ink.is-in .ink__pic, .ink.is-in .ink__rim { animation: v-in 0.3s linear both; transform: none; }
+    .void.is-on .vp__rule { animation: none; transform: none; }
     .void.is-key .dg__key { animation: v-in 0.3s linear both; }
     .void.is-key .dg__keysvg { animation: none; }
     .void.is-swipe { transform: none; opacity: 0; transition: opacity 0.4s linear; }
@@ -457,6 +525,7 @@ const lanes = [
       if (!locked()) return; // unlocked: a normal jump to #files
       e.preventDefault();
       getAudio(); // start fetching the song now, so it is ready when the eye opens
+      loadPictures();
       if (!arch.classList.contains('is-smoked')) {
         arch.classList.add('is-smoked');
         arch.setAttribute('aria-label', 'Tap the eye to unlock the archive');
@@ -478,15 +547,24 @@ const lanes = [
     if (opening) return;
     opening = true;
     music(true);
+    loadPictures();
     openVoid();
   });
 
-  const tc = voidEl.querySelector<HTMLElement>('[data-tc]')!;
   const sub = voidEl.querySelector<HTMLElement>('[data-sub]')!;
   const captions: string[] = JSON.parse(voidEl.dataset.captions ?? '[]');
+  const inks = [...voidEl.querySelectorAll<HTMLElement>('[data-ink]')];
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-  let raf = 0;
+  let io: IntersectionObserver | null = null;
+
+  // the pictures only download once someone heads for the archive
+  let loaded = false;
+  const loadPictures = () => {
+    if (loaded) return;
+    loaded = true;
+    voidEl.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => { img.src = img.dataset.src!; });
+  };
 
   function openVoid() {
     const r = eye.getBoundingClientRect();
@@ -502,19 +580,16 @@ const lanes = [
     voidEl.classList.add('is-on');
     status.textContent = 'Archive unlocked.';
 
-    // running timecode (25 frames a second), like archive footage
-    const t0 = performance.now();
-    const p2 = (n: number) => String(n).padStart(2, '0');
-    const tick = (t: number) => {
-      const ms = t - t0;
-      tc.textContent = `00:00:${p2(Math.floor(ms / 1000))}:${p2(Math.floor((ms % 1000) / 40))}`;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    // each picture blooms out of the ink as it drifts into view
+    io = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io?.unobserve(e.target); } }),
+      { threshold: 0.3 },
+    );
+    at(still ? 0 : 900, () => inks.forEach((el) => io!.observe(el)));
     // lower third names each legend in turn (a text change, not a flash)
-    captions.forEach((c, i) => at(1500 + i * 400, () => { sub.textContent = c; }));
+    captions.forEach((c, i) => at(1800 + i * 420, () => { sub.textContent = c; }));
 
-    const KEY = still ? 3000 : 5600; // legends drift for about 5.5 s
+    const KEY = still ? 3000 : 7600; // legends drift for about 6.5 s
     at(KEY, () => voidEl.classList.add('is-key'));
     at(KEY + (still ? 1200 : 2650), finish); // key appears, turns, camera rushes through it
     voidEl.addEventListener('click', () => { if (!finished) finish(); }, { once: true });
@@ -534,9 +609,10 @@ const lanes = [
     document.getElementById('files')?.scrollIntoView({ behavior: 'instant', block: 'start' });
     requestAnimationFrame(() => voidEl.classList.add('is-swipe'));
     setTimeout(() => {
-      cancelAnimationFrame(raf);
+      io?.disconnect();
       voidEl.hidden = true;
       voidEl.classList.remove('is-on', 'is-key', 'is-swipe');
+      inks.forEach((el) => el.classList.remove('is-in'));
     }, 1000);
   }
 </script>
