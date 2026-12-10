@@ -145,3 +145,7 @@ html.js .rv.in { opacity: 1; transform: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   html.js .rv { opacity: 1; transform: none; }
 }
+
+/* Locked archive (homepage, until the eye is tapped): only the hero exists, nothing scrolls. */
+html.locked, html.locked body { overflow: hidden; overscroll-behavior: none; }
+html.locked main > :not(.hero), html.locked .ftr { display: none; }

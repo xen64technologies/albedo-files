@@ -1,20 +1,17 @@
 ---
 /**
  * Splash (about 2.5 s, first visit of the session, homepage only).
- * Pure CSS: a red rule draws, the title rises through it, the sheet lifts away like a file cover.
- * No WebGL, no animation library: only opacity/transform, so it stays smooth on any phone.
+ * Darkness, the title with a red glow and a red glitch, "by MR ALBEDO" beneath. Tap anywhere to skip.
+ * Pure CSS (opacity/transform/clip-path only), so it stays smooth on any phone.
  * Shown only when Base.astro's inline script adds html.splash (never with reduced motion).
  */
 ---
 
 <div class="splash" data-splash aria-hidden="true">
   <div class="splash__inner">
-    <p class="splash__kicker">MR ALBEDO</p>
     <p class="splash__title"><span data-text="Albedo Files">Albedo Files</span></p>
-    <i class="splash__rule"></i>
-    <p class="splash__tag">Every legend has a file</p>
+    <p class="splash__by">by MR ALBEDO</p>
   </div>
-  <p class="splash__skip">Tap to skip</p>
 </div>
 
 <style>
@@ -25,96 +22,70 @@
     z-index: 1000;
     display: grid;
     place-items: center;
-    /* darker than the page, with a faint red heart behind the title */
-    background: radial-gradient(ellipse 70% 45% at 50% 48%, rgba(120, 8, 24, 0.18), transparent 70%), #020304;
-    animation: sp-lift 0.75s cubic-bezier(0.7, 0, 0.2, 1) 2.05s both;
-    will-change: transform;
+    background: radial-gradient(ellipse 60% 38% at 50% 48%, rgba(110, 6, 20, 0.16), transparent 70%), #010102;
+    animation: sp-out 0.7s ease-in 2.05s both;
   }
   :global(html.splash-lock) body { overflow: hidden; }
 
   .splash__inner { display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
-  .splash__kicker {
-    margin: 0 0 1rem;
-    font: 500 0.68rem/1 var(--f-mono);
-    letter-spacing: 0.5em;
-    padding-left: 0.5em;
-    color: var(--ink-faint);
-    animation: sp-fade 0.6s ease-out 0.2s both;
-  }
-  /* the title rises out from behind the red rule */
-  .splash__title { margin: 0; overflow: hidden; padding: 0 0.1em 0.06em; }
+  .splash__title { margin: 0; padding: 0 0.1em; }
   .splash__title span {
     position: relative;
     display: block;
     font: 600 clamp(2.9rem, 13vw, 6rem) / 1 var(--f-display);
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #ece6d6;
-    /* a soft red glow that slowly breathes in */
-    text-shadow: 0 0 18px rgba(200, 16, 46, 0.55), 0 0 46px rgba(200, 16, 46, 0.3);
-    animation: sp-rise 0.9s var(--ease) 0.55s both, sp-glow 1.6s ease-in-out 0.9s both;
+    color: #e6dfcf;
+    text-shadow: 0 0 18px rgba(200, 16, 46, 0.6), 0 0 48px rgba(200, 16, 46, 0.32);
+    animation: sp-in 1.1s ease-out 0.2s both, sp-shake 2s linear both;
   }
-  /* glitch: two red/teal slices that jump sideways in two short bursts (never more than 2 a second) */
+  /* glitch: two red slices that jump sideways in two short bursts (well under 3 flashes a second) */
   .splash__title span::before,
   .splash__title span::after {
     content: attr(data-text);
     position: absolute;
     inset: 0;
     opacity: 0;
+    color: #ff1f3d;
     pointer-events: none;
   }
-  .splash__title span::before { color: #ff2a45; text-shadow: 0 0 12px rgba(255, 42, 69, 0.8); animation: sp-glitch-a 2s linear both; }
-  .splash__title span::after { color: #7fd1cf; text-shadow: 0 0 12px rgba(127, 209, 207, 0.6); animation: sp-glitch-b 2s linear both; }
-  .splash__rule {
-    display: block;
-    width: min(76vw, 420px);
-    height: 1px;
-    margin: 0.9rem 0 1.1rem;
-    background: var(--red);
-    transform-origin: 50% 50%;
-    animation: sp-draw 0.8s var(--ease) 0.25s both;
-  }
-  .splash__tag {
-    margin: 0;
-    font: italic 500 1.15rem/1.2 var(--f-display);
-    color: var(--ink-faint);
-    animation: sp-fade 0.7s ease-out 1.05s both;
-  }
-  .splash__skip {
-    position: absolute;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
-    left: 0;
-    right: 0;
-    margin: 0;
-    text-align: center;
-    font: 400 0.62rem/1 var(--f-mono);
-    letter-spacing: 0.24em;
+  .splash__title span::before { text-shadow: 0 0 14px rgba(255, 31, 61, 0.85); animation: sp-glitch-a 2s linear both; }
+  .splash__title span::after { color: #8a0718; text-shadow: 0 0 10px rgba(200, 16, 46, 0.7); animation: sp-glitch-b 2s linear both; }
+  .splash__by {
+    margin: 1.1rem 0 0;
+    font: 500 0.66rem/1 var(--f-mono);
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
     text-transform: uppercase;
-    color: var(--ink-faint);
-    animation: sp-fade 0.5s ease-out 0.8s both;
+    color: #6e6a62;
+    animation: sp-fade 0.8s ease-out 0.9s both;
   }
 
-  /* skipping: lift away right now */
-  :global(html.splash) .splash.is-skipping { animation: sp-lift 0.45s cubic-bezier(0.7, 0, 0.2, 1) both; }
+  :global(html.splash) .splash.is-skipping { animation: sp-out 0.35s ease-in both; }
 
   @keyframes sp-fade { from { opacity: 0; } }
-  @keyframes sp-rise { from { transform: translateY(105%); } }
-  @keyframes sp-draw { from { transform: scaleX(0); } }
-  @keyframes sp-lift { to { transform: translateY(-100%); } }
-  @keyframes sp-glow { from { text-shadow: 0 0 0 rgba(200, 16, 46, 0); } }
+  @keyframes sp-in { from { opacity: 0; transform: scale(0.97); } }
+  @keyframes sp-out { to { opacity: 0; visibility: hidden; } }
+  @keyframes sp-shake {
+    0%, 59%, 67%, 84%, 89%, 100% { transform: none; }
+    60% { transform: translateX(2px); }
+    63% { transform: translateX(-2px) skewX(-4deg); }
+    85% { transform: translateX(-3px); }
+    87% { transform: translateX(2px) skewX(3deg); }
+  }
   @keyframes sp-glitch-a {
     0%, 59%, 67%, 84%, 89%, 100% { opacity: 0; transform: none; }
-    60% { opacity: 0.9; clip-path: inset(12% 0 62% 0); transform: translateX(-6px); }
-    63% { opacity: 0.9; clip-path: inset(58% 0 18% 0); transform: translateX(5px); }
-    66% { opacity: 0.8; clip-path: inset(34% 0 44% 0); transform: translateX(-3px); }
-    85% { opacity: 0.9; clip-path: inset(70% 0 8% 0); transform: translateX(7px); }
-    88% { opacity: 0.8; clip-path: inset(22% 0 60% 0); transform: translateX(-4px); }
+    60% { opacity: 0.95; clip-path: inset(12% 0 62% 0); transform: translateX(-7px); }
+    63% { opacity: 0.95; clip-path: inset(58% 0 18% 0); transform: translateX(6px); }
+    66% { opacity: 0.85; clip-path: inset(34% 0 44% 0); transform: translateX(-3px); }
+    85% { opacity: 0.95; clip-path: inset(70% 0 8% 0); transform: translateX(8px); }
+    88% { opacity: 0.85; clip-path: inset(22% 0 60% 0); transform: translateX(-5px); }
   }
   @keyframes sp-glitch-b {
     0%, 59%, 67%, 84%, 89%, 100% { opacity: 0; transform: none; }
-    61% { opacity: 0.7; clip-path: inset(40% 0 38% 0); transform: translateX(6px); }
-    64% { opacity: 0.7; clip-path: inset(6% 0 76% 0); transform: translateX(-5px); }
-    86% { opacity: 0.7; clip-path: inset(48% 0 30% 0); transform: translateX(-6px); }
+    61% { opacity: 0.9; clip-path: inset(40% 0 38% 0); transform: translateX(7px); }
+    64% { opacity: 0.9; clip-path: inset(6% 0 76% 0); transform: translateX(-6px); }
+    86% { opacity: 0.9; clip-path: inset(48% 0 30% 0); transform: translateX(-7px); }
   }
 </style>
 
@@ -124,7 +95,7 @@
   if (el && html.classList.contains('splash')) {
     html.classList.add('splash-lock');
     const done = () => { html.classList.remove('splash-lock'); el.remove(); };
-    el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName.includes('sp-lift')) done(); });
+    el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName.includes('sp-out')) done(); });
     const skip = () => el.classList.add('is-skipping');
     el.addEventListener('click', skip);
     addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip(); }, { once: true });

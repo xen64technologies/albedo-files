@@ -3,3 +3,6 @@ dist/
 .astro/
 .env
 shots/
+
+# original, uncompressed song (the site uses public/audio/tonight.mp3)
+/Tonight you belong to me.mp3

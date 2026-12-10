@@ -70,6 +70,12 @@ const ogImage = new URL(url(image), Astro.site);
             d.classList.add('splash');
             sessionStorage.setItem('albedo-intro', '1');
           }
+          // Homepage: the archive stays locked (hero only, no scrolling) until the eye is tapped.
+          // Once per session; a direct link to #files or ?open skips the lock.
+          if (q.has('lock')) sessionStorage.removeItem('albedo-open');
+          if (d.hasAttribute('data-intro-eligible') && !q.has('open') && location.hash !== '#files' && !sessionStorage.getItem('albedo-open')) {
+            d.classList.add('locked');
+          }
         } catch (e) {}
       })();
     </script>

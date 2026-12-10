@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { url } from '../../lib/url';
 
 interface Props {
   cases: CollectionEntry<'cases'>[];
@@ -8,22 +9,21 @@ interface Props {
 }
 const { cases, sealed } = Astro.props;
 const pad = (n: number) => String(n).padStart(3, '0');
-const verdictLabel = { explained: 'Explained', debated: 'Debated', unsolved: 'Unsolved' } as const;
 const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
 ---
 
 <section id="files" class="files section" aria-labelledby="files-title">
   <div class="wrap">
     <div class="section-head rv">
-      <p class="label"><span class="label--red">02</span> / The archive</p>
+      <p class="label"><span class="label--red">01</span> / The archive</p>
       <h2 id="files-title">Case <em>files.</em></h2>
-      <p>Tap a folder to open it. Sealed files open here when the video goes live.</p>
+      <p>Tap a folder to open the file. Sealed files open when their video goes live.</p>
     </div>
 
     <ul class="folders rv" role="list">
       {cases.map((c) => (
         <li>
-          <button class="fold" type="button" data-open={`case-${c.data.slug}`}>
+          <a class="fold" href={url(`/files/${c.data.slug}/`)}>
             <svg class="fold__icon" viewBox="0 0 96 78" aria-hidden="true">
               <path class="fold__back" d="M4 10a4 4 0 0 1 4-4h24l6 7h50a4 4 0 0 1 4 4v53a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z" />
               <rect class="fold__paper" x="12" y="14" width="72" height="44" rx="2" />
@@ -33,7 +33,7 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
             </svg>
             <span class="fold__no">File {pad(c.data.fileNo)}</span>
             <span class="fold__title">{c.data.title}</span>
-          </button>
+          </a>
         </li>
       ))}
       {Array.from({ length: sealed }, (_, i) => (
@@ -55,19 +55,6 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
     </ul>
   </div>
 
-  {cases.map((c) => (
-    <dialog class="sheet" id={`case-${c.data.slug}`} aria-labelledby={`case-${c.data.slug}-title`}>
-      <div class="sheet__top">
-        <span class="label">File {pad(c.data.fileNo)}</span>
-        <span class={`chip chip--${c.data.verdict}`}>{verdictLabel[c.data.verdict]}</span>
-      </div>
-      <h3 id={`case-${c.data.slug}-title`}>{c.data.title}</h3>
-      <p class="sheet__meta label">{c.data.location.name} · {c.data.date.getUTCFullYear()}</p>
-      <p class="sheet__summary">{c.data.summary}</p>
-      <p class="sheet__soon label">Full file opening soon</p>
-      <form method="dialog"><button class="btn sheet__close">Close</button></form>
-    </dialog>
-  ))}
 </section>
 
 <style>
@@ -94,6 +81,7 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
     background: none;
     text-align: center;
     color: var(--ink);
+    text-decoration: none;
     cursor: pointer;
   }
   .fold:hover, .fold:focus-visible { background: rgba(233, 228, 214, 0.05); }
@@ -124,37 +112,5 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
   .fold--sealed .fold__no { color: var(--ink-faint); }
   .fold--sealed .fold__title { color: var(--ink-faint); }
 
-  /* the opened file: a sheet from the bottom on phones, a centred card on desktop */
-  .sheet {
-    width: min(100%, 34rem);
-    max-height: 85svh;
-    margin: auto auto 0;
-    padding: 1.5rem 1.4rem max(1.4rem, env(safe-area-inset-bottom));
-    border: 1px solid var(--line-strong);
-    border-radius: 18px 18px 0 0;
-    background: var(--bg-2);
-    color: var(--ink);
-  }
-  .sheet::backdrop { background: rgba(2, 3, 4, 0.7); }
-  .sheet[open] { animation: sheet-up 0.35s var(--ease); }
-  .sheet__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .sheet h3 { font-size: 2rem; margin: 1rem 0 0.4rem; }
-  .sheet__meta { margin: 0 0 1rem; color: var(--ink-faint); }
-  .sheet__summary { color: var(--ink-dim); margin: 0; }
-  .sheet__soon { margin: 1.2rem 0 1.2rem; color: var(--ink-faint); }
-  .sheet__close { width: 100%; }
-  @media (min-width: 640px) {
-    .sheet { margin: auto; border-radius: 18px; }
-  }
-  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 </style>
 
-<script>
-  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
-    b.addEventListener('click', () => (document.getElementById(b.dataset.open!) as HTMLDialogElement | null)?.showModal()),
-  );
-  // tap outside the sheet closes it
-  document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) =>
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); }),
-  );
-</script>

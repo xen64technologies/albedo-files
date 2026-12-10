@@ -1,0 +1,220 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases', ({ data }) => !data.draft);
+  return cases.map((c) => ({ params: { slug: c.data.slug }, props: { entry: c } }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'cases'> };
+const d = entry.data;
+const { Content } = await render(entry);
+
+const pad = (n: number) => String(n).padStart(3, '0');
+const verdictLabel = { explained: 'Explained', debated: 'Debated', unsolved: 'Unsolved' } as const;
+const dateText = d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const stats = d.timeline.filter((t) => t.stat != null);
+const [lead, ...moreEvidence] = d.evidence;
+const nf = new Intl.NumberFormat('en-GB');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  datePublished: (d.published ?? d.date).toISOString(),
+  author: { '@type': 'Person', name: SITE.channelName },
+  publisher: { '@type': 'Organization', name: SITE.channelName },
+};
+---
+
+<Base title={d.title} description={d.summary} type="article" jsonLd={jsonLd}>
+  <article class="case">
+    <header class="case__head wrap">
+      <a class="case__back label" href={url('/#files')}>&larr; All files</a>
+      <div class="case__tags">
+        <span class="label label--red">File {pad(d.fileNo)}</span>
+        <span class="label">{d.pillar}</span>
+        <span class={`chip chip--${d.verdict}`}>{verdictLabel[d.verdict]}</span>
+      </div>
+      <h1>{d.title}</h1>
+      <p class="case__meta label">{d.location.name} · {dateText}</p>
+      <p class="case__lead">{d.summary}</p>
+
+      {stats.length > 0 && (
+        <dl class="case__stats">
+          {stats.map((s) => (
+            <div>
+              <dt>{s.statLabel}</dt>
+              <dd>{nf.format(s.stat!)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </header>
+
+    {lead?.image && (
+      <figure class="case__lead-fig wrap">
+        <a href={lead.image.src} aria-label="Open the full-size image">
+          <Image src={lead.image} alt={lead.alt ?? ''} width={1280} />
+        </a>
+        <figcaption>{lead.caption}</figcaption>
+      </figure>
+    )}
+
+    <div class="case__body wrap">
+      <div class="prose"><Content /></div>
+    </div>
+
+    {moreEvidence.length > 0 && (
+      <section class="case__sec wrap" aria-labelledby="ev-title">
+        <p class="label"><span class="label--red">A</span> / Evidence</p>
+        <h2 id="ev-title">Images &amp; <em>diagrams.</em></h2>
+        <div class="evidence">
+          {moreEvidence.map((e) => (
+            <figure class="ev">
+              {e.image ? (
+                <a href={e.image.src} aria-label="Open the full-size image"><Image src={e.image} alt={e.alt ?? ''} width={960} /></a>
+              ) : (
+                <div class="ev__note">{e.caption}</div>
+              )}
+              {e.image && <figcaption>{e.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {d.timeline.length > 0 && (
+      <section class="case__sec wrap" aria-labelledby="tl-title">
+        <p class="label"><span class="label--red">B</span> / Timeline</p>
+        <h2 id="tl-title">How it <em>unfolded.</em></h2>
+        <ol class="tl">
+          {d.timeline.map((t) => (
+            <li>
+              <p class="tl__date label">{t.date}</p>
+              <h3>{t.title}</h3>
+              {t.text && <p>{t.text}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.sources.length > 0 && (
+      <section class="case__sec wrap" aria-labelledby="doc-title">
+        <p class="label"><span class="label--red">C</span> / Documents</p>
+        <h2 id="doc-title">Sources on <em>file.</em></h2>
+        <ul class="docs" role="list">
+          {d.sources.map((s, i) => {
+            const body = (
+              <>
+                <svg class="doc__icon" viewBox="0 0 32 40" aria-hidden="true">
+                  <path d="M3 2h18l8 8v28H3Z" />
+                  <path d="M21 2v8h8M9 18h14M9 23h14M9 28h9" />
+                </svg>
+                <span class="doc__text">
+                  <span class="doc__no label">Doc {String(i + 1).padStart(2, '0')}{s.year ? ` · ${s.year}` : ''}</span>
+                  <span class="doc__title">{s.title}</span>
+                  {s.publisher && <span class="doc__pub">{s.publisher}</span>}
+                </span>
+              </>
+            );
+            return (
+              <li>
+                {s.url ? (
+                  <a class="doc" href={s.url} rel="noopener" target="_blank">{body}<span class="sr-only"> (opens in a new tab)</span></a>
+                ) : (
+                  <div class="doc">{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {d.credits.length > 0 && (
+          <p class="case__credits">{d.credits.map((c) => `${c.item}: ${c.credit}`).join(' · ')}</p>
+        )}
+      </section>
+    )}
+
+    <section class="case__end wrap">
+      {d.youtubeId ? (
+        <a class="btn btn--primary" href={`https://www.youtube.com/watch?v=${d.youtubeId}`} rel="noopener" target="_blank">Watch this file on YouTube</a>
+      ) : (
+        <a class="btn btn--primary" href={SITE.youtube} rel="noopener" target="_blank">Watch MR ALBEDO on YouTube</a>
+      )}
+      <a class="btn" href={url('/#files')}>Back to all files</a>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .case { padding: 5.5rem 0 4rem; }
+  .case__head { display: grid; justify-items: start; }
+  .case__back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0.6rem; text-decoration: none; color: var(--ink-dim); }
+  .case__back:hover { color: var(--ink); }
+  .case__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .case h1 { margin: 1rem 0 0.5rem; font-size: clamp(2.3rem, 10vw, 4.6rem); line-height: 1; }
+  .case__meta { margin: 0 0 1.2rem; color: var(--ink-faint); }
+  .case__lead { margin: 0; max-width: 40rem; font-size: 1.12rem; line-height: 1.6; color: var(--ink-dim); }
+
+  .case__stats { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.8rem 0 0; }
+  .case__stats div { display: flex; flex-direction: column-reverse; gap: 0.3rem; }
+  .case__stats dt { font: 400 0.62rem/1.3 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+  .case__stats dd { margin: 0; font: 600 clamp(2.2rem, 9vw, 3.2rem)/1 var(--f-display); color: var(--red); }
+
+  figure { margin: 0; }
+  figure a { display: block; }
+  figure :global(img) { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+  figcaption { margin-top: 0.7rem; font-size: 0.9rem; line-height: 1.5; color: var(--ink-faint); }
+  .case__lead-fig { margin-top: 2.2rem; }
+
+  .case__body { margin-top: 2.4rem; }
+  .prose { max-width: 40rem; }
+  .prose :global(h2) { margin: 2.4rem 0 0.8rem; font-size: clamp(1.7rem, 6.5vw, 2.3rem); }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p) { margin: 0 0 1.1rem; font-size: 1.04rem; line-height: 1.72; color: var(--ink-dim); }
+  .prose :global(strong) { color: var(--ink); font-weight: 600; }
+
+  .case__sec { margin-top: 4rem; }
+  .case__sec h2 { margin: 0.6rem 0 1.5rem; font-size: clamp(1.9rem, 7vw, 2.8rem); }
+  .evidence { display: grid; gap: 1.8rem; }
+  @media (min-width: 760px) { .evidence { grid-template-columns: 1fr 1fr; } }
+  .ev__note { padding: 1.2rem; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--ink-dim); }
+
+  .tl { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-strong); }
+  .tl li { position: relative; padding: 0 0 1.8rem 1.4rem; }
+  .tl li::before { content: ''; position: absolute; left: -5px; top: 0.25rem; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .tl__date { margin: 0; color: var(--red); }
+  .tl h3 { margin: 0.4rem 0 0.3rem; font-size: 1.35rem; }
+  .tl p:not(.tl__date) { margin: 0; color: var(--ink-dim); line-height: 1.6; }
+
+  .docs { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 760px) { .docs { grid-template-columns: 1fr 1fr; } }
+  .doc {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  a.doc:hover { border-color: var(--line-strong); background: var(--bg-3); }
+  .doc__icon { flex: none; width: 28px; fill: none; stroke: var(--amber); stroke-width: 1.6; stroke-linejoin: round; }
+  .doc__text { display: grid; gap: 0.3rem; }
+  .doc__no { color: var(--ink-faint); }
+  .doc__title { font-weight: 500; line-height: 1.35; }
+  .doc__pub { font-size: 0.85rem; line-height: 1.45; color: var(--ink-faint); }
+  .case__credits { margin: 1.2rem 0 0; font-size: 0.82rem; color: var(--ink-faint); }
+
+  .case__end { display: grid; gap: 0.75rem; margin-top: 3.5rem; }
+  @media (min-width: 640px) { .case__end { display: flex; } }
+</style>

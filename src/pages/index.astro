@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Splash from '../components/home/Splash.astro';
 import Hero from '../components/home/Hero.astro';
-import Legends from '../components/home/Legends.astro';
 import Files from '../components/home/Files.astro';
 import Verdicts from '../components/home/Verdicts.astro';
 import { SITE } from '../site.config';
@@ -26,7 +25,6 @@ const jsonLd = {
 <Base intro jsonLd={jsonLd}>
   <Splash slot="intro" />
   <Hero />
-  <Legends />
   <Files cases={cases} sealed={SEALED} />
   <Verdicts />
 </Base>

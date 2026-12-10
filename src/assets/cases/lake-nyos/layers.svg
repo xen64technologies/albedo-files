@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="ui-monospace, Menlo, Consolas, monospace">
+  <rect width="640" height="400" fill="#0e1116"/>
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1a22"/><stop offset="1" stop-color="#5a0f1e"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#c8102e"/>
+    </marker>
+  </defs>
+  <!-- crater -->
+  <path d="M20 120 L110 120 Q150 125 170 160 L230 320 Q320 352 410 320 L470 160 Q490 125 530 120 L620 120 L620 400 L20 400 Z" fill="#1a1f26" stroke="#e9e4d6" stroke-opacity=".5"/>
+  <!-- surface water -->
+  <path d="M152 140 L488 140 L470 160 L455 200 L185 200 L170 160 Z" fill="#20394a"/>
+  <!-- deep, gas-charged water -->
+  <path d="M185 200 L455 200 L410 320 Q320 352 230 320 Z" fill="url(#deep)"/>
+  <line x1="152" y1="140" x2="488" y2="140" stroke="#e9e4d6" stroke-width="1.5"/>
+  <line x1="185" y1="200" x2="455" y2="200" stroke="#e9e4d6" stroke-dasharray="5 5" stroke-opacity=".6"/>
+  <!-- bubbles (dissolved gas) -->
+  <g fill="none" stroke="#ff6b7d" stroke-opacity=".75">
+    <circle cx="250" cy="250" r="3"/><circle cx="300" cy="280" r="2.5"/><circle cx="350" cy="240" r="3"/><circle cx="390" cy="270" r="2.5"/>
+    <circle cx="280" cy="225" r="2"/><circle cx="330" cy="305" r="2"/><circle cx="410" cy="225" r="2"/><circle cx="235" cy="290" r="2"/>
+  </g>
+  <!-- gas seeping up from below -->
+  <g stroke="#c8102e" stroke-width="2" fill="none" marker-end="url(#ar)">
+    <path d="M270 395 C265 370 275 355 272 336"/><path d="M320 395 C326 372 315 360 320 343"/><path d="M370 395 C366 372 376 356 368 336"/>
+  </g>
+  <!-- labels -->
+  <g font-size="13" fill="#e9e4d6">
+    <text x="24" y="40" font-size="15" letter-spacing="2">WHY THE LAKE WAS DEADLY</text>
+    <text x="24" y="62" fill="#8d887d" font-size="12">Cross-section, simplified, not to scale</text>
+    <text x="500" y="170">Surface water</text><text x="500" y="186" fill="#8d887d" font-size="11">little gas, acts as a lid</text>
+    <text x="478" y="250">Deep water</text><text x="478" y="266" fill="#8d887d" font-size="11">loaded with dissolved CO&#8322;</text>
+    <text x="24" y="250">About 200 m</text><text x="24" y="266" fill="#8d887d" font-size="11">at its deepest</text>
+    <text x="400" y="385" fill="#ff6b7d">CO&#8322; seeping up from magma</text>
+  </g>
+  <line x1="120" y1="140" x2="120" y2="330" stroke="#8d887d" stroke-dasharray="3 4"/>
+  <path d="M480 175 L462 175 M474 258 L430 258" stroke="#8d887d"/>
+</svg>

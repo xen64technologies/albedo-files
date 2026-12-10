@@ -1,15 +1,38 @@
 ---
 import LegendArt from './legends/LegendArt.astro';
 import { SITE } from '../../site.config';
+
+/*
+ * The hero is the locked door of the archive.
+ * 1. While html.locked is set (Base.astro), only this section exists and nothing scrolls.
+ * 2. "Open the archive" turns to smoke and asks for the eye.
+ * 3. The red eye is the key: darkness spreads out from the pupil, the other legends surface in it,
+ *    then the archive unlocks and the page glides down to the case files. Music starts with it.
+ * After that the eye is the music switch.
+ * Every legend label says honestly what the evidence supports; nothing is stated as fact.
+ */
+type Art = Parameters<typeof LegendArt>[0]['name'];
+const legends: { art: Art; name: string; status: string; kind: string }[] = [
+  { art: 'bermuda', name: 'Bermuda Triangle', status: 'Legend', kind: 'legend' },
+  { art: 'ufo', name: 'Roswell 1947', status: 'Theory', kind: 'theory' },
+  { art: 'nessie', name: 'Loch Ness', status: 'Unproven', kind: 'unproven' },
+  { art: 'pyramids', name: 'Giza', status: 'Debated', kind: 'debated' },
+  { art: 'bigfoot', name: 'Bigfoot', status: 'Unproven', kind: 'unproven' },
+  { art: 'stonehenge', name: 'Stonehenge', status: 'Debated', kind: 'debated' },
+  { art: 'atlantis', name: 'Atlantis', status: 'Myth', kind: 'myth' },
+  { art: 'moai', name: 'Moai', status: 'Debated', kind: 'debated' },
+  { art: 'fort', name: 'Bhangarh Fort', status: 'Legend', kind: 'legend' },
+  { art: 'crop', name: 'Crop circles', status: 'Explained', kind: 'explained' },
+];
 ---
 
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title" data-hero>
   <div class="hero__glow" aria-hidden="true"></div>
   <div class="hero__inner wrap">
     <div class="hero__emblem h-in" style="--d:0.05s">
       <LegendArt name="eye" />
-      <!-- the red eye is the music switch -->
-      <button class="eye-btn" type="button" aria-pressed="false" aria-label="Play music" data-eye-sound>
+      <!-- the red eye: the key to the archive, then the music switch -->
+      <button class="eye-btn" type="button" aria-pressed="false" aria-label="Play music" data-eye>
         <span class="eye-btn__ring" aria-hidden="true"></span>
       </button>
       <span class="eye-hint label" aria-hidden="true" data-eye-hint>&#9834; Tap the eye</span>
@@ -18,10 +41,35 @@ import { SITE } from '../../site.config';
     <h1 id="hero-title" class="hero__title h-in" style="--d:0.35s">Albedo <span>Files</span></h1>
     <p class="hero__sub h-in" style="--d:0.5s">Every legend has a file. <em>Some are real.</em></p>
     <div class="hero__actions h-in" style="--d:0.62s">
-      <a class="btn btn--primary" href="#files">Open the archive</a>
+      <a class="btn btn--primary arch" href="#files" data-archive>
+        <span class="arch__a">Open the archive</span>
+        <span class="arch__b" aria-hidden="true">&#9650; Tap the eye to unlock</span>
+        <span class="arch__smoke" aria-hidden="true">
+          {[8, 24, 40, 56, 72, 90, 16, 48, 80].map((x, i) => <i class={i > 5 ? 'g' : ''} style={`--x:${x}%;--d:${(i % 6) * 0.06}s;--dx:${(i % 2 ? 1 : -1) * (6 + i * 2)}px`}></i>)}
+        </span>
+      </a>
       <a class="btn" href={SITE.youtube} rel="noopener" target="_blank">
         Watch on YouTube<span class="sr-only"> (opens in a new tab)</span>
       </a>
+    </div>
+    <p class="sr-only" aria-live="polite" data-hero-status></p>
+  </div>
+
+  <!-- the darkness behind the eye -->
+  <div class="void" data-void hidden>
+    <div class="void__shadow" data-void-shadow></div>
+    <div class="void__body">
+      <p class="void__kicker label">The eye is open</p>
+      <ul class="void__grid" role="list">
+        {legends.map((l, i) => (
+          <li class="vt" style={`--i:${i}`}>
+            <span class="vt__art" aria-hidden="true"><LegendArt name={l.art} /></span>
+            <span class="vt__name">{l.name}</span>
+            <span class={`vt__tag vt__tag--${l.kind}`}>{l.status}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="void__go label">Unlocking the case files<span>.</span><span>.</span><span>.</span></p>
     </div>
   </div>
 </section>
@@ -32,11 +80,10 @@ import { SITE } from '../../site.config';
     display: grid;
     align-items: center;
     min-height: 100svh;
-    padding: 5.5rem 0 3.5rem;
+    padding: max(4.75rem, 9svh) 0 max(1.75rem, 4svh);
     overflow: hidden;
     text-align: center;
   }
-  /* one static gradient + one slow opacity "breath": both composited, both cheap */
   .hero__glow {
     position: absolute;
     left: 50%;
@@ -50,20 +97,20 @@ import { SITE } from '../../site.config';
   }
   .hero__inner { position: relative; display: grid; justify-items: center; }
   .hero__emblem {
-    --ew: min(58vw, 280px);
+    /* sized by width AND height, so the whole hero fits on short phones while the archive is locked */
+    --ew: min(58vw, 280px, 33svh);
+    position: relative;
     width: var(--ew);
-    /* the glory's rays reach ~17% below the drawing's box: leave them room */
     margin: 0 0 calc(var(--ew) * 0.2);
     color: var(--ink);
   }
-  .hero__emblem { position: relative; }
   /* tap target centred on the pupil (200, 245 in the drawing's 400 x 400 box) */
   .eye-btn {
     position: absolute;
     left: 50%;
     top: 61.25%;
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     translate: -50% -50%;
     padding: 0;
     border: 0;
@@ -73,7 +120,7 @@ import { SITE } from '../../site.config';
   }
   .eye-btn__ring {
     position: absolute;
-    inset: 12px;
+    inset: 13px;
     border-radius: 50%;
     border: 1.5px solid var(--red);
     opacity: 0;
@@ -92,14 +139,22 @@ import { SITE } from '../../site.config';
     white-space: nowrap;
     font-size: 0.6rem;
     color: var(--ink-faint);
+    transition: color 0.4s, opacity 0.4s;
   }
   .eye-hint.is-on { color: var(--red); }
-  @keyframes eye-ping { 0% { opacity: 0.9; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(1.9); } }
+  :global(html.locked) .eye-hint { opacity: 0; }
+  /* after the button asks for the eye: a stronger, faster call */
+  .hero.is-calling .eye-hint { opacity: 1; color: var(--red); animation: hint-bob 1.6s ease-in-out infinite; }
+  .hero.is-calling .eye-btn__ring { animation: eye-ping 1.6s ease-out infinite; box-shadow: 0 0 16px rgba(200, 16, 46, 0.8); }
+  .hero.is-nudge .hero__emblem { animation: nudge 0.5s ease-in-out; }
+  @keyframes eye-ping { 0% { opacity: 0.9; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(2); } }
+  @keyframes hint-bob { 50% { transform: translateY(-3px); } }
+  @keyframes nudge { 30% { transform: scale(1.05); } 60% { transform: scale(0.98); } }
 
   .hero__kicker { margin: 0 0 0.9rem; letter-spacing: 0.4em; padding-left: 0.4em; }
   .hero__title {
     font-weight: 600;
-    font-size: clamp(3.1rem, 15vw, 7.5rem);
+    font-size: clamp(2.8rem, min(15vw, 8.5svh), 7.5rem);
     line-height: 0.92;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -107,42 +162,265 @@ import { SITE } from '../../site.config';
   }
   .hero__title span { display: inline-block; }
   .hero__sub {
-    margin: 1.1rem 0 2rem;
-    font: italic 500 clamp(1.25rem, 4.6vw, 1.6rem) / 1.25 var(--f-display);
+    margin: 1rem 0 max(1.25rem, 3svh);
+    font: italic 500 clamp(1.2rem, 4.6vw, 1.6rem) / 1.25 var(--f-display);
     color: var(--ink-dim);
   }
   .hero__sub em { color: var(--ink); }
   .hero__actions { display: grid; gap: 0.75rem; width: min(100%, 22rem); }
 
+  /* ---- "Open the archive" turning to smoke ---- */
+  .arch {
+    position: relative;
+    isolation: isolate;
+    transition: background-color 0.5s ease 0.3s, border-color 0.5s ease 0.3s, color 0.4s ease 0.3s;
+  }
+  .arch__a, .arch__b { transition: opacity 0.45s ease, transform 0.6s var(--ease); }
+  .arch__b {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transform: translateY(8px);
+    white-space: nowrap;
+  }
+  .arch.is-smoked { background: #0a0b0e; border-color: rgba(200, 16, 46, 0.6); color: var(--ink); box-shadow: 0 0 22px rgba(200, 16, 46, 0.18); }
+  .arch.is-smoked .arch__a { opacity: 0; transform: translateY(-10px); }
+  .arch.is-smoked .arch__b { opacity: 1; transform: none; transition-delay: 0.75s; }
+  .arch__smoke { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .arch__smoke i {
+    position: absolute;
+    left: var(--x);
+    top: 50%;
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 6, 8, 0.95), rgba(6, 6, 8, 0.65) 40%, transparent 70%);
+    opacity: 0;
+  }
+  .arch__smoke i.g { background: radial-gradient(circle, rgba(150, 150, 160, 0.28), rgba(150, 150, 160, 0.1) 45%, transparent 70%); }
+  .arch.is-smoked .arch__smoke i { animation: puff 1.7s ease-out var(--d) both; }
+  @keyframes puff {
+    0% { opacity: 0; transform: scale(0.2); }
+    30% { opacity: 1; transform: scale(1.3); }
+    100% { opacity: 0; transform: translate(var(--dx), -54px) scale(2.3); }
+  }
+
   @media (min-width: 640px) {
     .hero__actions { display: flex; width: auto; }
+    .arch { min-width: 17rem; }
   }
   @media (min-width: 900px) {
-    .hero__emblem { --ew: min(26vw, 320px); }
+    .hero__emblem { --ew: min(26vw, 320px, 34svh); }
+  }
+
+  /* ---- the darkness that spreads from the pupil ---- */
+  .void { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; overflow: hidden; }
+  .void[hidden] { display: none; }
+  .void__shadow {
+    position: absolute;
+    left: var(--cx, 50%);
+    top: var(--cy, 40%);
+    width: 200px;
+    height: 200px;
+    margin: -100px 0 0 -100px;
+    border-radius: 50%;
+    /* solid core, soft "shadow" rim */
+    background: radial-gradient(circle, #020203 0%, #020203 58%, rgba(2, 2, 3, 0.85) 64%, rgba(40, 2, 8, 0.5) 68%, transparent 71%);
+    transform: scale(0.02);
+    will-change: transform;
+  }
+  .void.is-on .void__shadow { transform: scale(var(--s, 12)); transition: transform 1.35s cubic-bezier(0.55, 0, 0.35, 1); }
+  .void.is-out { opacity: 0; transition: opacity 0.6s ease; }
+
+  .void__body {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: min(100%, 60rem);
+    padding: max(1rem, env(safe-area-inset-top)) var(--gutter) max(1rem, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  .void__kicker { margin: 0 0 1.4rem; color: var(--red); letter-spacing: 0.34em; opacity: 0; }
+  .void__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.1rem 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vt {
+    display: grid;
+    justify-items: center;
+    gap: 0.28rem;
+    width: calc((100% - 1rem) / 3);
+    opacity: 0;
+  }
+  .vt__art {
+    display: block;
+    width: 100%;
+    height: clamp(52px, 8.5svh, 92px);
+    color: var(--ink);
+  }
+  .vt__art :global(svg) { width: 100%; height: 100%; }
+  /* keep the line art crisp and readable at icon size */
+  .vt__art :global(svg *) { vector-effect: non-scaling-stroke; }
+  .vt__name { font: 500 0.78rem/1.15 var(--f-body); color: var(--ink); }
+  .vt__tag { font: 500 0.55rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #e26a7b; }
+  .vt__tag--debated { color: var(--amber); }
+  .vt__tag--explained { color: var(--teal); }
+  .void__go { margin: 1.6rem 0 0; color: var(--ink-faint); opacity: 0; }
+  .void__go span { animation: dot 1.2s steps(1) infinite; }
+  .void__go span:nth-child(2) { animation-delay: 0.2s; }
+  .void__go span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 50% { opacity: 0; } }
+
+  .void.is-on .void__kicker { animation: v-in 0.6s ease-out 0.55s both; }
+  .void.is-on .vt { animation: vt-in 0.6s var(--ease) calc(0.7s + var(--i) * 0.08s) both; }
+  .void.is-on .void__go { animation: v-in 0.6s ease-out 1.8s both; }
+  @keyframes v-in { to { opacity: 1; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 640px) {
+    .void__grid { gap: 1.6rem 1rem; }
+    .vt { width: calc((100% - 4rem) / 5); }
+    .vt__art { height: clamp(70px, 12svh, 120px); }
+    .vt__name { font-size: 0.88rem; }
   }
 
   /* entrance: transform + opacity only; waits for the splash when it plays */
   .h-in { animation: hero-in 0.9s var(--ease) var(--d, 0s) both; }
   :global(html.splash) .h-in { animation-delay: calc(var(--d, 0s) + 2.2s); }
   @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-  @media (prefers-reduced-motion: reduce) { .eye-btn__ring { animation: none; opacity: 0.7; } }
   @keyframes hero-breathe { from { opacity: 0.65; } to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eye-btn__ring, .hero.is-calling .eye-btn__ring { animation: none; opacity: 0.7; }
+    .hero.is-calling .eye-hint, .hero.is-nudge .hero__emblem, .arch.is-smoked .arch__smoke i { animation: none; }
+    .void.is-on .void__shadow { transform: scale(var(--s, 12)); transition: none; }
+    .void.is-on .vt, .void.is-on .void__kicker, .void.is-on .void__go { animation: v-in 0.3s linear both; }
+  }
 </style>
 
 <script>
-  // Tap the red eye: ambient music on/off. The audio code is only downloaded on the first tap.
-  const btn = document.querySelector<HTMLButtonElement>('[data-eye-sound]');
-  const hint = document.querySelector<HTMLElement>('[data-eye-hint]');
-  let mod: typeof import('../../scripts/sound') | null = null;
-  btn?.addEventListener('click', async () => {
-    mod ??= await import('../../scripts/sound');
-    const on = !mod.sound.enabled;
-    await mod.sound.setEnabled(on);
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
-    if (hint) {
-      hint.innerHTML = on ? '&#9834; Music on' : '&#9834; Tap the eye';
-      hint.classList.toggle('is-on', on);
+  const html = document.documentElement;
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const eye = hero.querySelector<HTMLButtonElement>('[data-eye]')!;
+  const hint = hero.querySelector<HTMLElement>('[data-eye-hint]')!;
+  const status = hero.querySelector<HTMLElement>('[data-hero-status]')!;
+  const arch = hero.querySelector<HTMLElement>('.arch')!;
+  const voidEl = hero.querySelector<HTMLElement>('[data-void]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The song: a short clip that loops. Fetched only on the first tap, so the page loads no slower.
+  const SONG = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/tonight.mp3`;
+  let audio: HTMLAudioElement | null = null;
+  let fade = 0;
+  const getAudio = () => {
+    if (!audio) {
+      audio = new Audio(SONG);
+      audio.loop = true;
+      audio.preload = 'auto';
     }
+    return audio;
+  };
+  const playing = () => !!audio && !audio.paused;
+  const locked = () => html.classList.contains('locked');
+
+  const setMusicUi = (on: boolean) => {
+    eye.setAttribute('aria-pressed', String(on));
+    eye.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
+    hint.innerHTML = on ? '&#9834; Music on' : '&#9834; Tap the eye';
+    hint.classList.toggle('is-on', on);
+  };
+  // soft fade in and out (phones that ignore volume simply start and stop)
+  const ramp = (a: HTMLAudioElement, to: number, done?: () => void) => {
+    cancelAnimationFrame(fade);
+    const from = a.volume;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      a.volume = from + (to - from) * k;
+      if (k < 1) fade = requestAnimationFrame(step);
+      else done?.();
+    };
+    fade = requestAnimationFrame(step);
+  };
+  const music = (on: boolean) => {
+    const a = getAudio();
+    if (on) {
+      a.volume = 0;
+      a.play().then(() => ramp(a, 0.8)).catch(() => setMusicUi(false));
+    } else ramp(a, 0, () => a.pause());
+    setMusicUi(on);
+  };
+
+  if (locked()) eye.setAttribute('aria-label', 'Unlock the archive');
+
+  // "Open the archive" (and the header's Files link) while locked: turn to smoke, ask for the eye.
+  document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (!locked()) return; // unlocked: a normal jump to #files
+      e.preventDefault();
+      getAudio(); // start fetching the song now, so it is ready when the eye opens
+      if (!arch.classList.contains('is-smoked')) {
+        arch.classList.add('is-smoked');
+        arch.setAttribute('aria-label', 'Tap the eye to unlock the archive');
+        hero.classList.add('is-calling');
+        hint.textContent = 'Tap the eye';
+        status.textContent = 'The archive is locked. Tap the red eye to unlock it.';
+      } else {
+        hero.classList.remove('is-nudge');
+        void hero.offsetWidth;
+        hero.classList.add('is-nudge');
+      }
+    }),
+  );
+
+  // the eye: unlock (first time), otherwise music on/off
+  let opening = false;
+  eye.addEventListener('click', () => {
+    if (!locked()) { music(!playing()); return; }
+    if (opening) return;
+    opening = true;
+    music(true);
+    openVoid();
   });
+
+  function openVoid() {
+    const r = eye.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    // big enough for the soft rim (about 62% of the circle's radius is solid) to clear the farthest corner
+    const far = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy));
+    voidEl.style.setProperty('--cx', `${cx}px`);
+    voidEl.style.setProperty('--cy', `${cy}px`);
+    voidEl.style.setProperty('--s', (far / 100 / 0.62).toFixed(2));
+    voidEl.hidden = false;
+    void voidEl.offsetWidth; // commit the start state, then spread
+    voidEl.classList.add('is-on');
+    status.textContent = 'Archive unlocked.';
+    const t = setTimeout(finish, still ? 2600 : 3700);
+    voidEl.addEventListener('click', () => { clearTimeout(t); finish(); }, { once: true });
+  }
+
+  let finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    html.classList.remove('locked');
+    try { sessionStorage.setItem('albedo-open', '1'); } catch {}
+    hero.classList.remove('is-calling');
+    arch.classList.remove('is-smoked');
+    arch.removeAttribute('aria-label');
+    voidEl.classList.add('is-out');
+    const files = document.getElementById('files');
+    setTimeout(() => files?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }), still ? 0 : 250);
+    setTimeout(() => { voidEl.hidden = true; voidEl.classList.remove('is-on', 'is-out'); }, 700);
+  }
 </script>
