@@ -145,6 +145,10 @@ const jsonLd = {
       </section>
     )}
 
+    <section class="case__creator wrap">
+      <img src={url('/brand/mr-albedo-avatar-192.webp')} srcset={`${url('/brand/mr-albedo-avatar-192.webp')} 1x, ${url('/brand/mr-albedo-avatar-384.webp')} 2x`} width="64" height="64" alt="" />
+      <p><span class="label">Filed by</span> MR ALBEDO</p>
+    </section>
     <section class="case__end wrap">
       {d.youtubeId ? (
         <a class="btn btn--primary" href={`https://www.youtube.com/watch?v=${d.youtubeId}`} rel="noopener" target="_blank">Watch this file on YouTube</a>
@@ -252,6 +256,9 @@ const jsonLd = {
   .doc__pub { font-size: 0.85rem; line-height: 1.45; color: var(--ink-faint); }
   .case__credits { margin: 1.2rem 0 0; font-size: 0.82rem; color: var(--ink-faint); }
 
-  .case__end { display: grid; gap: 0.75rem; margin-top: 3.5rem; }
+  .case__creator { display: flex; align-items: center; gap: 1rem; margin-top: 3.5rem; }
+  .case__creator img { width: 64px; height: 64px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(233, 228, 214, 0.25); }
+  .case__creator p { display: grid; gap: 0.15rem; margin: 0; font: 500 1.35rem / 1.1 var(--f-display); letter-spacing: 0.06em; }
+  .case__end { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
   @media (min-width: 640px) { .case__end { display: flex; } }
 </style>

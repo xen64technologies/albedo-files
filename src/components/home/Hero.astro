@@ -1,5 +1,6 @@
 ---
 import { SITE } from '../../site.config';
+import { url } from '../../lib/url';
 import AlbedoMark from '../brand/AlbedoMark.astro';
 import LegendArt from './legends/LegendArt.astro';
 
@@ -35,7 +36,10 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
       </div>
       <span class="eye-hint label" aria-hidden="true" data-eye-hint>Tap the eye or scroll</span>
     </div>
-    <p class="hero__kicker label h-in" style="--d:0.25s">MR ALBEDO presents</p>
+    <p class="hero__kicker label h-in" style="--d:0.25s">
+      <img class="hero__avatar" src={url('/brand/mr-albedo-avatar-96.webp')} srcset={`${url('/brand/mr-albedo-avatar-96.webp')} 1x, ${url('/brand/mr-albedo-avatar-192.webp')} 2x`} width="30" height="30" alt="" />
+      MR ALBEDO presents
+    </p>
     <h1 id="hero-title" class="hero__title h-in" style="--d:0.35s">Albedo <span>Files</span></h1>
     <p class="hero__sub h-in" style="--d:0.5s">Every legend has a file. <em>Some are real.</em></p>
     <div class="hero__actions h-in" style="--d:0.62s">
@@ -154,7 +158,9 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
   .eye-hint.is-on { opacity: 1; color: var(--red); }
   @keyframes bob { 50% { transform: translateY(-3px); } }
 
-  .hero__kicker { margin: 0 0 0.8rem; letter-spacing: 0.4em; padding-left: 0.4em; }
+  .hero__kicker { display: inline-flex; align-items: center; gap: 0.7rem; margin: 0 0 0.8rem; letter-spacing: 0.4em; }
+  /* the creator: MR ALBEDO's portrait, a small round badge */
+  .hero__avatar { width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(233, 228, 214, 0.25); }
   .hero__title {
     font-weight: 500;
     font-size: clamp(2.7rem, min(14vw, 8svh), 7rem);
