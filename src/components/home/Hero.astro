@@ -213,7 +213,7 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
   const canUnlock = () => locked() && !html.classList.contains('splash');
 
   // ---------- the song (plays from the eye once the archive is open) ----------
-  const SONG = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/tonight.mp3`;
+  const SONG = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/intro.mp3`;
   let audio: HTMLAudioElement | null = null;
   let fade = 0;
   const getAudio = () => {

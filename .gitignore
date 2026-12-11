@@ -4,9 +4,12 @@ dist/
 .env
 shots/
 
-# original, uncompressed song (the site uses public/audio/tonight.mp3)
+# original, uncompressed song (no longer used)
 /Tonight you belong to me.mp3
 
 # reference material, not part of the site
 /video1.mp4
 /raw-images/
+
+# original, uncompressed intro song (the site uses public/audio/intro.mp3)
+/intro.MP3
