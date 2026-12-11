@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import AlbedoMark from '../components/brand/AlbedoMark.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="File not found" description="This file does not exist. Yet.">
+  <section class="nf wrap">
+    <div class="nf__mark"><AlbedoMark /></div>
+    <p class="label"><span class="slit" aria-hidden="true"></span>Error 404</p>
+    <h1>This file does not exist. <em>Yet.</em></h1>
+    <p class="nf__text">The page you were looking for isn't in the archive.</p>
+    <a class="btn btn--primary" href={url('/#files')}>Back to the files</a>
+  </section>
+</Base>
+
+<style>
+  .nf { display: grid; justify-items: center; align-content: center; min-height: 100svh; padding-block: 6rem 3rem; text-align: center; }
+  .nf__mark { width: min(46vw, 220px); margin-bottom: 1.6rem; }
+  /* the eye looks around the room */
+  .nf__mark :global(.am__pupil) { animation: look 5s ease-in-out infinite; }
+  @keyframes look {
+    0%, 12%, 100% { transform: none; }
+    22%, 36% { transform: translateX(-9px); }
+    48%, 62% { transform: translateX(9px); }
+    72%, 80% { transform: translate(-3px, -6px); }
+  }
+  h1 { margin: 0.8rem 0 0.8rem; font-size: clamp(2.2rem, 8vw, 3.8rem); }
+  h1 em { color: var(--ink-dim); }
+  .nf__text { color: var(--ink-dim); margin-bottom: 2rem; }
+</style>

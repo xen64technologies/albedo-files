@@ -21,7 +21,7 @@
     <ellipse cx="400" cy="300" rx="130" ry="40" fill="url(#cloud)"/>
     <ellipse cx="520" cy="330" rx="120" ry="32" fill="url(#cloud)" opacity=".7"/>
   </g>
-  <path d="M190 160 C260 210 330 270 560 330" fill="none" stroke="#ff6b7d" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <path d="M190 160 C260 210 330 270 560 330" fill="none" stroke="#ff4a55" stroke-width="1.5" stroke-dasharray="6 6"/>
   <!-- villages -->
   <g fill="#e9e4d6">
     <path d="M262 236h12v-8l6-5 6 5v8h-6"/><path d="M380 294h12v-8l6-5 6 5v8h-6"/><path d="M520 336h12v-8l6-5 6 5v8h-6"/>
@@ -31,6 +31,6 @@
     <text x="24" y="62" fill="#8d887d" font-size="12">Schematic, not to scale</text>
     <text x="96" y="122">Lake Nyos</text>
     <text x="250" y="222">Nyos</text><text x="372" y="280">Cha</text><text x="508" y="322">Subum</text>
-    <text x="24" y="385" fill="#ff6b7d">CO&#8322; is heavier than air: the cloud flowed down the valleys</text>
+    <text x="24" y="385" fill="#ff4a55">CO&#8322; is heavier than air: the cloud flowed down the valleys</text>
   </g>
 </svg>

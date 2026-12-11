@@ -15,7 +15,7 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
 <section id="files" class="files section" aria-labelledby="files-title">
   <div class="wrap">
     <div class="section-head rv">
-      <p class="label"><span class="label--red">01</span> / The archive</p>
+      <p class="label"><span class="slit" aria-hidden="true"></span>01 / The archive</p>
       <h2 id="files-title">Case <em>files.</em></h2>
       <p>Tap a folder to open the file. Sealed files open when their video goes live.</p>
     </div>
@@ -86,14 +86,14 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
   }
   .fold:hover, .fold:focus-visible { background: rgba(233, 228, 214, 0.05); }
   .fold__icon { width: min(76px, 100%); height: auto; margin-bottom: 0.2rem; overflow: visible; }
-  .fold__back { fill: #6d5636; }
+  .fold__back { fill: #1d2128; stroke: rgba(233, 228, 214, 0.35); stroke-width: 1; }
   .fold__paper { fill: #e9e4d6; transition: transform 0.3s var(--ease); }
   .fold__lines { stroke: #9c9585; stroke-width: 2; stroke-linecap: round; fill: none; transition: transform 0.3s var(--ease); }
-  .fold__front { fill: #a3834f; }
-  .fold__tag { fill: var(--red); }
+  .fold__front { fill: #262b33; stroke: rgba(233, 228, 214, 0.55); stroke-width: 1; }
+  .fold__tag { fill: var(--cream-lo); }
   .fold:hover .fold__paper, .fold:hover .fold__lines, .fold:focus-visible .fold__paper, .fold:focus-visible .fold__lines { transform: translateY(-5px); }
 
-  .fold__no { font: 500 0.6rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+  .fold__no { font: 500 0.6rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); }
   .fold__title {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -106,9 +106,9 @@ const nextNo = Math.max(0, ...cases.map((c) => c.data.fileNo)) + 1;
 
   .fold--sealed { cursor: default; }
   .fold--sealed:hover { background: none; }
-  .fold--sealed .fold__back { fill: #2b3037; }
-  .fold--sealed .fold__front { fill: #3a4048; }
-  .fold--sealed .fold__lock { fill: none; stroke: #8b8f95; stroke-width: 2.2; }
+  .fold--sealed .fold__back { fill: #12151a; stroke: rgba(233, 228, 214, 0.12); }
+  .fold--sealed .fold__front { fill: #171b21; stroke: rgba(233, 228, 214, 0.18); }
+  .fold--sealed .fold__lock { fill: none; stroke: #6f6e66; stroke-width: 2.2; }
   .fold--sealed .fold__no { color: var(--ink-faint); }
   .fold--sealed .fold__title { color: var(--ink-faint); }
 

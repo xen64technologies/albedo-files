@@ -1,139 +1,51 @@
 ---
 import { SITE } from '../../site.config';
-import { url } from '../../lib/url';
+import AlbedoMark from '../brand/AlbedoMark.astro';
 import LegendArt from './legends/LegendArt.astro';
 
 /*
- * The hero is the locked door of the archive.
- * 1. While html.locked is set (Base.astro), only this section exists and nothing scrolls.
- * 2. "Open the archive" turns to smoke and asks for the eye.
- * 3. The red eye is the key: darkness spreads out from the pupil, a black book titled
- *    ALBEDO FILES opens and its pages riffle through the legends like a flipbook.
- *    The last page unlocks, and the darkness swipes down to the case files.
- * After that the eye is the music switch.
- * Every legend label says honestly what the evidence supports; nothing is stated as fact.
- * The pictures are AI illustrations, and each page says so.
+ * The hero: the ALBEDO mark, with the legends drawn around it in thin cream line-art.
+ * The red eye is the only red on screen. It follows the cursor a little, blinks, and is the way in.
+ *
+ * The archive (html.locked, set in Base.astro) opens on ANY of: tapping the eye, scrolling or
+ * swiping down, "Open the archive", or the Files link. All four play the same animation:
+ * the eye narrows, a crescent of light sweeps across, the page opens onto the files.
+ * After 6 s idle the eye pulses and says how to get in. After unlocking, the eye plays the music.
  */
-type Legend = { id: string; name: string; status: string; note: string };
-const legends: Legend[] = [
-  { id: 'bermuda', name: 'Bermuda Triangle', status: 'Legend', note: 'No more ships are lost here than in any busy stretch of sea.' },
-  { id: 'nessie', name: 'Loch Ness', status: 'Unproven', note: 'Thousands of sightings since 1933. No body, no bones.' },
-  { id: 'roswell', name: 'Roswell 1947', status: 'Conspiracy theory', note: 'The US Air Force says the debris came from a balloon project.' },
-  { id: 'bigfoot', name: 'Bigfoot', status: 'Unproven', note: 'Footprints and blurry films, but never a body.' },
-  { id: 'giza', name: 'Pyramids of Giza', status: 'Debated', note: 'Built about 4,500 years ago. Exactly how is still studied.' },
-  { id: 'annabelle', name: 'Annabelle', status: 'Legend', note: 'A doll said to be haunted. The haunting was never shown.' },
-  { id: 'illuminati', name: 'Illuminati', status: 'Conspiracy theory', note: 'A real secret society, banned in 1785. The rest is rumour.' },
-  { id: 'crop', name: 'Crop circles', status: 'Explained', note: 'Many were shown to be made by people with planks and rope.' },
-  { id: 'mummy', name: "Mummy's curse", status: 'Legend', note: 'The curse story grew in the newspapers of the 1920s.' },
-  { id: 'mermaid', name: 'Mermaids', status: 'Myth', note: "Sailors' tales. Some were probably manatees." },
-  { id: 'stonehenge', name: 'Stonehenge', status: 'Debated', note: 'Built in stages from about 3000 BC. Its purpose is argued.' },
-  { id: 'mirror', name: 'Mirror dimensions', status: 'Speculation', note: 'An idea from fiction. No test has ever supported it.' },
-  { id: 'blackhole', name: 'Black holes', status: 'Confirmed', note: 'Real. The first image of one was released in 2019.' },
-  { id: 'moai', name: 'Moai', status: 'Debated', note: 'How the statues were moved is still argued.' },
-];
-const pad = (n: number) => String(n).padStart(2, '0');
+type Art = Parameters<typeof LegendArt>[0]['name'];
+const ring: Art[] = ['ufo', 'nessie', 'stonehenge', 'bigfoot', 'moai', 'atlantis', 'fort', 'crop'];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
   <div class="hero__glow" aria-hidden="true"></div>
   <div class="hero__inner wrap">
     <div class="hero__emblem h-in" style="--d:0.05s">
-      <LegendArt name="eye" />
-      <!-- the red eye: the key to the archive, then the music switch -->
-      <button class="eye-btn" type="button" aria-pressed="false" aria-label="Play music" data-eye>
-        <span class="eye-btn__ring" aria-hidden="true"></span>
-      </button>
-      <span class="eye-hint label" aria-hidden="true" data-eye-hint>&#9834; Tap the eye</span>
+      <ul class="ring mono" aria-hidden="true">
+        {ring.map((a, i) => (
+          <li style={`--a:${(i * 360) / ring.length + 22.5}deg`}><LegendArt name={a} /></li>
+        ))}
+      </ul>
+      <div class="hero__mark" data-hero-mark>
+        <AlbedoMark label="Albedo Files" />
+        <button class="eye-btn" type="button" aria-label="Open the archive" data-eye>
+          <span class="eye-btn__ring" aria-hidden="true"></span>
+        </button>
+      </div>
+      <span class="eye-hint label" aria-hidden="true" data-eye-hint>Tap the eye or scroll</span>
     </div>
     <p class="hero__kicker label h-in" style="--d:0.25s">MR ALBEDO presents</p>
     <h1 id="hero-title" class="hero__title h-in" style="--d:0.35s">Albedo <span>Files</span></h1>
     <p class="hero__sub h-in" style="--d:0.5s">Every legend has a file. <em>Some are real.</em></p>
     <div class="hero__actions h-in" style="--d:0.62s">
-      <a class="btn btn--primary arch" href="#files" data-archive>
-        <span class="arch__a">Open the archive</span>
-        <span class="arch__b" aria-hidden="true">&#9650; Tap the eye to unlock</span>
-        <span class="arch__smoke" aria-hidden="true">
-          {[8, 24, 40, 56, 72, 90, 16, 48, 80].map((x, i) => <i class={i > 5 ? 'g' : ''} style={`--x:${x}%;--d:${(i % 6) * 0.06}s;--dx:${(i % 2 ? 1 : -1) * (6 + i * 2)}px`}></i>)}
-        </span>
-      </a>
+      <a class="btn btn--primary" href="#files" data-archive>Open the archive</a>
       <a class="btn" href={SITE.youtube} rel="noopener" target="_blank">
         Watch on YouTube<span class="sr-only"> (opens in a new tab)</span>
       </a>
     </div>
     <p class="sr-only" aria-live="polite" data-hero-status></p>
   </div>
-
-  <!-- the darkness behind the eye, and the book that holds the legends -->
-  <div class="void" data-void hidden>
-    <div class="void__shadow" data-void-shadow></div>
-    <div class="bk-stage" aria-hidden="true">
-      <div class="bk" data-book>
-        <div class="bk__base bk__base--l"></div>
-        <!-- the last page, under every leaf -->
-        <div class="bk__base bk__base--r page page--end">
-          <svg class="lock" viewBox="0 0 64 80">
-            <path class="lock__shackle" d="M18 36V24a14 14 0 0 1 28 0v12" />
-            <rect class="lock__body" x="10" y="36" width="44" height="36" rx="5" />
-            <circle class="lock__hole" cx="32" cy="52" r="4" />
-            <path class="lock__hole" d="M32 54v8" />
-          </svg>
-          <p class="end__title">The files<br />are unlocked</p>
-          <p class="end__sub">Opening the archive</p>
-        </div>
-        <i class="bk__cast bk__cast--r"></i>
-        <i class="bk__cast bk__cast--l"></i>
-
-        <!-- leaf 0 is the cover; each leaf's back holds the note for the next picture -->
-        <div class="leaf leaf--cover" data-leaf>
-          <div class="face face--front cover">
-            <div class="cover__frame">
-              <span class="cover__emblem"><LegendArt name="eye" /></span>
-              <p class="cover__title">Albedo<br />Files</p>
-              <p class="cover__sub">Case archive &middot; by MR ALBEDO</p>
-            </div>
-          </div>
-          <div class="face face--back page page--note">
-            <p class="pg__no">{pad(1)}</p>
-            <p class="note__kicker">Case note</p>
-            <p class="note__name">{legends[0].name}</p>
-            <p class="note__text">{legends[0].note}</p>
-            <p class="note__stamp">{legends[0].status}</p>
-          </div>
-        </div>
-        {legends.map((l, i) => {
-          const next = legends[i + 1];
-          return (
-            <div class="leaf" data-leaf>
-              <div class="face face--front page page--pic">
-                <p class="pg__head"><span>Albedo Files</span><span>No. {pad(i + 1)}</span></p>
-                <span class="pic"><img data-src={url(`/img/legends/${l.id}.webp`)} alt="" decoding="async" width="640" height="427" /></span>
-                <p class="pic__name">{l.name}</p>
-                <p class="pic__status">{l.status}</p>
-                <p class="pic__ai">AI illustration</p>
-              </div>
-              <div class="face face--back page page--note">
-                {next ? (
-                  <>
-                    <p class="pg__no">{pad(i + 2)}</p>
-                    <p class="note__kicker">Case note</p>
-                    <p class="note__name">{next.name}</p>
-                    <p class="note__text">{next.note}</p>
-                    <p class="note__stamp">{next.status}</p>
-                  </>
-                ) : (
-                  <>
-                    <p class="pg__no">{pad(legends.length + 1)}</p>
-                    <p class="note__kicker">End of index</p>
-                    <p class="note__text">{legends.length} legends on file. Every one has a verdict.</p>
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  </div>
+  <!-- the unlock: a crescent of light sweeping across the screen -->
+  <div class="sweep" aria-hidden="true" data-sweep><i></i></div>
 </section>
 
 <style>
@@ -142,37 +54,70 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: grid;
     align-items: center;
     min-height: 100svh;
-    padding: max(4.75rem, 9svh) 0 max(1.75rem, 4svh);
+    padding: max(4.5rem, 8svh) 0 max(1.75rem, 4svh);
     overflow: hidden;
     text-align: center;
   }
+  /* moonlight: a faint cream glow, no colour */
   .hero__glow {
     position: absolute;
     left: 50%;
-    top: 34%;
-    width: min(150vw, 900px);
+    top: 32%;
+    width: min(140vw, 900px);
     aspect-ratio: 1;
     translate: -50% -50%;
-    background: radial-gradient(closest-side, rgba(200, 16, 46, 0.16), rgba(200, 16, 46, 0.04) 55%, transparent);
+    background: radial-gradient(closest-side, rgba(233, 228, 214, 0.07), rgba(233, 228, 214, 0.02) 55%, transparent);
     pointer-events: none;
-    animation: hero-breathe 7s ease-in-out infinite alternate;
   }
   .hero__inner { position: relative; display: grid; justify-items: center; }
+
+  /* the mark, with the legends in a ring around it */
   .hero__emblem {
-    /* sized by width AND height, so the whole hero fits on short phones while the archive is locked */
-    --ew: min(58vw, 280px, 33svh);
+    --box: min(86vw, 440px, 44svh);
     position: relative;
-    width: var(--ew);
-    margin: 0 0 calc(var(--ew) * 0.2);
-    color: var(--ink);
+    width: var(--box);
+    height: var(--box);
+    margin-bottom: 0.6rem;
   }
-  /* tap target centred on the pupil (200, 245 in the drawing's 400 x 400 box) */
-  .eye-btn {
+  .ring { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; color: var(--ink); }
+  .ring li {
     position: absolute;
     left: 50%;
-    top: 61.25%;
-    width: 60px;
-    height: 60px;
+    top: 50%;
+    width: calc(var(--box) * 0.15);
+    translate: -50% -50%;
+    transform: rotate(var(--a)) translateY(calc(var(--box) * -0.43)) rotate(calc(var(--a) * -1));
+    opacity: 0.32;
+  }
+  .ring :global(svg) { width: 100%; height: auto; }
+  .ring :global(svg *) { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+  .hero__mark { position: absolute; left: 50%; top: 50%; width: 54%; translate: -50% -50%; }
+
+  /* the eye: blinks; follows the cursor (set from JS); drifts on touch screens */
+  .hero__mark :global(.am__almond) { transform-box: fill-box; transform-origin: 50% 50%; }
+  .hero__mark.is-blink :global(.am__almond) { animation: blink 0.24s ease-in-out; }
+  @keyframes blink { 45% { transform: scaleY(0.08); } }
+  .hero__mark :global(.am__pupil) { transition: transform 0.35s var(--ease); }
+  .hero__mark.is-drift :global(.am__pupil) { animation: drift 9s ease-in-out infinite; }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-5px, 2px); }
+    55% { transform: translate(4px, -3px); }
+    80% { transform: translate(2px, 4px); }
+  }
+  /* unlocking: the eye narrows */
+  .hero__mark :global(.am__eye) { transition: transform 0.35s var(--ease); }
+  .hero.is-opening .hero__mark :global(.am__eye) { transform: scaleX(0.12); }
+
+  /* tap target on the eye (310, 256 in the mark's 64-448 box) */
+  .eye-btn {
+    position: absolute;
+    left: 64.06%;
+    top: 50%;
+    width: 26%;
+    height: 52%;
+    min-width: 48px;
+    min-height: 48px;
     translate: -50% -50%;
     padding: 0;
     border: 0;
@@ -180,314 +125,93 @@ const pad = (n: number) => String(n).padStart(2, '0');
     background: transparent;
     cursor: pointer;
   }
-  .eye-btn__ring {
-    position: absolute;
-    inset: 13px;
-    border-radius: 50%;
-    border: 1.5px solid var(--red);
-    opacity: 0;
-    animation: eye-ping 3.2s ease-out 3s infinite;
-  }
-  .eye-btn[aria-pressed='true'] .eye-btn__ring { animation-duration: 1.8s; animation-delay: 0s; box-shadow: 0 0 14px rgba(200, 16, 46, 0.7); }
-  .eye-btn:focus-visible { outline-offset: -4px; }
+  .eye-btn:focus-visible { outline-offset: 2px; }
+  .eye-btn__ring { position: absolute; inset: 8% 14%; border-radius: 50%; border: 1.5px solid var(--red); opacity: 0; }
+  .hero.is-calling .eye-btn__ring { animation: ping 1.6s ease-out infinite; }
+  .eye-btn[aria-pressed='true'] .eye-btn__ring { animation: ping 2.4s ease-out infinite; }
+  @keyframes ping { 0% { opacity: 0.9; transform: scale(0.7); } 70%, 100% { opacity: 0; transform: scale(1.7); } }
+
   .eye-hint {
     position: absolute;
     left: 50%;
-    top: calc(100% + 0.35rem);
+    bottom: -0.4rem;
     translate: -50% 0;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    background: var(--bg);
     white-space: nowrap;
     font-size: 0.6rem;
     color: var(--ink-faint);
-    transition: color 0.4s, opacity 0.4s;
+    opacity: 0;
+    transition: opacity 0.5s, color 0.4s;
   }
-  .eye-hint.is-on { color: var(--red); }
-  :global(html.locked) .eye-hint { opacity: 0; }
-  /* after the button asks for the eye: a stronger, faster call */
-  .hero.is-calling .eye-hint { opacity: 1; color: var(--red); animation: hint-bob 1.6s ease-in-out infinite; }
-  .hero.is-calling .eye-btn__ring { animation: eye-ping 1.6s ease-out infinite; box-shadow: 0 0 16px rgba(200, 16, 46, 0.8); }
-  .hero.is-nudge .hero__emblem { animation: nudge 0.5s ease-in-out; }
-  @keyframes eye-ping { 0% { opacity: 0.9; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(2); } }
-  @keyframes hint-bob { 50% { transform: translateY(-3px); } }
-  @keyframes nudge { 30% { transform: scale(1.05); } 60% { transform: scale(0.98); } }
+  .hero.is-calling .eye-hint { opacity: 1; color: var(--ink); animation: bob 1.6s ease-in-out infinite; }
+  .eye-hint.is-on { opacity: 1; color: var(--red); }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
 
-  .hero__kicker { margin: 0 0 0.9rem; letter-spacing: 0.4em; padding-left: 0.4em; }
+  .hero__kicker { margin: 0 0 0.8rem; letter-spacing: 0.4em; padding-left: 0.4em; }
   .hero__title {
-    font-weight: 600;
-    font-size: clamp(2.8rem, min(15vw, 8.5svh), 7.5rem);
-    line-height: 0.92;
-    letter-spacing: 0.04em;
+    font-weight: 500;
+    font-size: clamp(2.7rem, min(14vw, 8svh), 7rem);
+    line-height: 0.95;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-shadow: 0 0 40px rgba(200, 16, 46, 0.35);
   }
   .hero__title span { display: inline-block; }
   .hero__sub {
-    margin: 1rem 0 max(1.25rem, 3svh);
+    margin: 0.9rem 0 max(1.2rem, 3svh);
     font: italic 500 clamp(1.2rem, 4.6vw, 1.6rem) / 1.25 var(--f-display);
     color: var(--ink-dim);
   }
   .hero__sub em { color: var(--ink); }
   .hero__actions { display: grid; gap: 0.75rem; width: min(100%, 22rem); }
+  @media (min-width: 640px) { .hero__actions { display: flex; width: auto; } }
 
-  /* ---- "Open the archive" turning to smoke ---- */
-  .arch {
-    position: relative;
-    isolation: isolate;
-    transition: background-color 0.5s ease 0.3s, border-color 0.5s ease 0.3s, color 0.4s ease 0.3s;
-  }
-  .arch__a, .arch__b { transition: opacity 0.45s ease, transform 0.6s var(--ease); }
-  .arch__b {
+  /* the crescent of light that sweeps across when the archive opens */
+  .sweep { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; visibility: hidden; }
+  .sweep i {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0;
-    transform: translateY(8px);
-    white-space: nowrap;
-  }
-  .arch.is-smoked { background: #0a0b0e; border-color: rgba(200, 16, 46, 0.6); color: var(--ink); box-shadow: 0 0 22px rgba(200, 16, 46, 0.18); }
-  .arch.is-smoked .arch__a { opacity: 0; transform: translateY(-10px); }
-  .arch.is-smoked .arch__b { opacity: 1; transform: none; transition-delay: 0.75s; }
-  .arch__smoke { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .arch__smoke i {
-    position: absolute;
-    left: var(--x);
     top: 50%;
-    width: 76px;
-    height: 76px;
-    margin: -38px 0 0 -38px;
+    left: 0;
+    width: 150vmax;
+    height: 150vmax;
+    margin-top: -75vmax;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(6, 6, 8, 0.95), rgba(6, 6, 8, 0.65) 40%, transparent 70%);
-    opacity: 0;
+    box-shadow:
+      inset 3vmax 0 3vmax -1.5vmax rgba(246, 241, 228, 0.55),
+      -1vmax 0 4vmax rgba(246, 241, 228, 0.12);
+    transform: translateX(-152vmax);
   }
-  .arch__smoke i.g { background: radial-gradient(circle, rgba(150, 150, 160, 0.28), rgba(150, 150, 160, 0.1) 45%, transparent 70%); }
-  .arch.is-smoked .arch__smoke i { animation: puff 1.7s ease-out var(--d) both; }
-  @keyframes puff {
-    0% { opacity: 0; transform: scale(0.2); }
-    30% { opacity: 1; transform: scale(1.3); }
-    100% { opacity: 0; transform: translate(var(--dx), -54px) scale(2.3); }
-  }
+  .hero.is-opening .sweep { visibility: visible; }
+  .hero.is-opening .sweep i { transform: translateX(105vw); transition: transform 0.95s cubic-bezier(0.6, 0, 0.3, 1) 0.2s; }
 
-  @media (min-width: 640px) {
-    .hero__actions { display: flex; width: auto; }
-    .arch { min-width: 17rem; }
-  }
-  @media (min-width: 900px) {
-    .hero__emblem { --ew: min(26vw, 320px, 34svh); }
-  }
-
-  /* ---- the darkness that spreads from the pupil ---- */
-  .void { position: fixed; inset: 0; z-index: 900; overflow: hidden; }
-  .void[hidden] { display: none; }
-  .void__shadow {
-    position: absolute;
-    left: var(--cx, 50%);
-    top: var(--cy, 40%);
-    width: 200px;
-    height: 200px;
-    margin: -100px 0 0 -100px;
-    border-radius: 50%;
-    /* solid core, soft "shadow" rim */
-    background: radial-gradient(circle, #020203 0%, #020203 58%, rgba(2, 2, 3, 0.85) 64%, rgba(40, 2, 8, 0.5) 68%, transparent 71%);
-    transform: scale(0.02);
-    will-change: transform;
-  }
-  .void.is-on .void__shadow { transform: scale(var(--s, 12)); transition: transform 1.35s cubic-bezier(0.55, 0, 0.35, 1); }
-  /* the end: the whole darkness swipes down, the archive is underneath */
-  .void.is-swipe { transform: translateY(100%); transition: transform 0.9s cubic-bezier(0.7, 0, 0.25, 1); }
-
-  /* ---- the book: black, grey and shadow only. 3D flips use transform; shading uses opacity ---- */
-  .bk-stage {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    /* a dim lamp from above, so the book and its shadows can be seen in the dark */
-    background: radial-gradient(ellipse 60% 45% at 50% 46%, #1a1a1d, #070708 62%, #020203);
-    opacity: 0;
-  }
-  .void.is-on .bk-stage { animation: v-in 0.9s ease-out 0.8s both; }
-  .bk {
-    --pw: min(44vw, 330px);
-    --ph: calc(var(--pw) * 1.42);
-    position: relative;
-    width: calc(var(--pw) * 2);
-    height: var(--ph);
-    /* closed: only the right half (the cover) exists, so centre it */
-    transform: translateX(calc(var(--pw) * -0.5)) translateY(18px) scale(0.9);
-    opacity: 0;
-    transition: transform 1.1s var(--ease), opacity 0.8s ease;
-  }
-  .bk.is-in { transform: translateX(calc(var(--pw) * -0.5)); opacity: 1; }
-  .bk.is-open { transform: none; opacity: 1; }
-  /* the book's shadow on the "table" */
-  .bk::before {
-    content: '';
-    position: absolute;
-    left: 40%;
-    right: -4%;
-    bottom: -9%;
-    height: 14%;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.95), transparent);
-    transition: left 1.1s var(--ease);
-  }
-  .bk.is-open::before { left: -4%; }
-
-  .bk__base, .leaf { position: absolute; top: 0; width: var(--pw); height: var(--ph); }
-  .bk__base--l { opacity: 0; transition: opacity 0.4s ease 0.5s; }
-  .bk.is-open .bk__base--l { opacity: 1; }
-  .bk__base--l { left: 0; background: #0b0b0d; box-shadow: -2px 2px 0 #18181b, -4px 4px 0 #111113, -6px 6px 0 #0a0a0b; border-radius: 4px 0 0 4px; }
-  .bk__base--r { left: var(--pw); box-shadow: 2px 2px 0 #18181b, 4px 4px 0 #111113, 6px 6px 0 #0a0a0b; border-radius: 0 4px 4px 0; }
-
-  .leaf {
-    left: var(--pw);
-    transform-origin: 0 50%;
-    transform: perspective(2200px) rotateY(0deg);
-    transform-style: preserve-3d;
-    transition: transform var(--fd, 0.8s) cubic-bezier(0.45, 0.05, 0.3, 1);
-  }
-  .leaf.is-flipped { transform: perspective(2200px) rotateY(-180deg); }
-  .face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .face--front { border-radius: 0 4px 4px 0; }
-  .face--back { transform: rotateY(180deg); border-radius: 4px 0 0 4px; }
-  /* shading while a leaf turns: the face darkens as it turns away from the lamp */
-  .face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
-  .leaf.is-flipping .face--front::after { animation: shade-out var(--fd) linear both; }
-  .leaf.is-flipping .face--back::after { animation: shade-in var(--fd) linear both; }
-  @keyframes shade-out { 0% { opacity: 0; } 50% { opacity: 0.85; } 100% { opacity: 0.85; } }
-  @keyframes shade-in { 0% { opacity: 0.85; } 50% { opacity: 0.85; } 100% { opacity: 0; } }
-  /* the turning leaf casts a shadow over the pages beneath it */
-  .bk__cast { position: absolute; top: 0; width: var(--pw); height: var(--ph); opacity: 0; pointer-events: none; z-index: 260; }
-  .bk__cast--r { left: var(--pw); background: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 45%, transparent 80%); transform-origin: left; }
-  .bk__cast--l { left: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.35) 45%, transparent 80%); transform-origin: right; }
-  .bk__cast.is-on { animation: var(--cast) var(--fd) linear both; }
-  @keyframes cast-r { 0% { opacity: 0; transform: scaleX(1); } 35% { opacity: 1; } 50% { opacity: 0.9; transform: scaleX(0.15); } 51%, 100% { opacity: 0; } }
-  @keyframes cast-l { 0%, 50% { opacity: 0; transform: scaleX(0.15); } 65% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1); } }
-
-  /* pages */
-  .page {
-    display: flex;
-    flex-direction: column;
-    padding: 8% 9%;
-    background: linear-gradient(180deg, #151619, #0d0e10);
-    color: #a8a49b;
-  }
-  /* the gutter: pages darken towards the spine */
-  .face--front.page { box-shadow: inset 18px 0 22px -14px rgba(0, 0, 0, 0.9); }
-  .face--back.page { box-shadow: inset -18px 0 22px -14px rgba(0, 0, 0, 0.9); }
-  .pg__head { display: flex; justify-content: space-between; margin: 0 0 8%; font: 500 0.42rem/1 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: #5f5c56; }
-  .pic { display: block; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid #2a2a2d; background: #0a0a0b; }
-  .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .pic__name { margin: 9% 0 3%; font: 600 clamp(0.78rem, 3.4vw, 1.35rem)/1.05 var(--f-display); letter-spacing: 0.05em; text-transform: uppercase; color: #d2cec4; }
-  .pic__status { margin: 0; font: 500 0.46rem/1.2 var(--f-mono); letter-spacing: 0.18em; text-transform: uppercase; color: #8a867e; }
-  .pic__ai { margin: auto 0 0; font: 500 0.38rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #4c4a46; }
-  .pg__no { margin: 0 0 auto; font: 500 0.45rem/1 var(--f-mono); letter-spacing: 0.16em; color: #4c4a46; }
-  .note__kicker { margin: 0 0 5%; font: 500 0.42rem/1 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #6a675f; }
-  .note__name { margin: 0 0 5%; font: 600 clamp(0.72rem, 3vw, 1.15rem)/1.1 var(--f-display); text-transform: uppercase; letter-spacing: 0.04em; color: #c4c0b6; }
-  .note__text { margin: 0; font: italic 500 clamp(0.72rem, 3.1vw, 1.08rem)/1.3 var(--f-display); color: #97938a; }
-  .note__stamp {
-    align-self: flex-start;
-    margin: 9% 0 auto;
-    padding: 0.3em 0.6em;
-    border: 1.5px solid #6d6a63;
-    border-radius: 3px;
-    font: 600 0.48rem/1 var(--f-mono);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #8d897f;
-    transform: rotate(-6deg);
-  }
-
-  .page--note > :last-child { margin-bottom: auto; }
-  @media (min-width: 900px) {
-    .pg__head, .pg__no, .note__kicker, .pic__status, .note__stamp, .end__sub { font-size: 0.6rem; }
-    .pic__ai, .cover__sub { font-size: 0.52rem; }
-  }
-
-  /* the cover: black leather, title pressed in */
-  .cover {
-    display: grid;
-    padding: 7%;
-    background:
-      radial-gradient(120% 80% at 30% 18%, #222327, #0c0c0e 62%),
-      #0c0c0e;
-    box-shadow: inset 10px 0 14px -8px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  }
-  .cover__frame {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 0.6rem;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    outline: 1px solid rgba(255, 255, 255, 0.04);
-    outline-offset: 4px;
-    text-align: center;
-  }
-  .cover__emblem { width: 52%; color: #77746d; }
-  .cover__emblem :global(svg) { width: 100%; height: auto; }
-  /* no colour on the cover: the red pupil becomes grey */
-  .cover__emblem :global(.eye__pupil), .cover__emblem :global(.r-fill) { fill: #8d8a83; }
-  .cover__emblem :global(.r) { stroke: #77746d; }
-  .cover__emblem :global(.k) { fill: #111214; }
-  .cover__title {
-    margin: 0.4rem 0 0;
-    font: 600 clamp(1.25rem, 6.2vw, 2.4rem)/0.95 var(--f-display);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #9d9990;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.14), 0 -1px 1px #000;
-  }
-  .cover__sub { margin: 0; font: 500 0.4rem/1.3 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #55534e; }
-  /* a slow sheen crosses the cover as it arrives */
-  .cover::before {
-    content: '';
-    position: absolute;
-    inset: -20% -60%;
-    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.07) 50%, transparent 60%);
-    transform: translateX(-60%);
-  }
-  .bk.is-in .cover::before { animation: sheen 1.6s ease-in-out 0.5s both; }
-  @keyframes sheen { to { transform: translateX(60%); } }
-
-  /* the last page: the lock opens */
-  .page--end { align-items: center; justify-content: center; text-align: center; gap: 0.5rem; }
-  .lock { width: 30%; fill: none; stroke: #8f8b82; stroke-width: 3; stroke-linecap: round; }
-  .lock__body { fill: #141518; }
-  .lock__shackle { transform-box: fill-box; transform-origin: 80% 100%; transition: transform 0.6s var(--ease); }
-  .bk.is-unlocked .lock__shackle { transform: translateY(-14%) rotate(-24deg); }
-  .end__title { margin: 0.6rem 0 0; font: 600 clamp(0.9rem, 4vw, 1.5rem)/1.1 var(--f-display); text-transform: uppercase; letter-spacing: 0.06em; color: #cfcbc1; }
-  .end__sub { margin: 0; font: 500 0.46rem/1 var(--f-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #5f5c56; }
-
-  /* entrance: transform + opacity only; waits for the splash when it plays */
+  /* entrance: waits until the splash has finished */
   .h-in { animation: hero-in 0.9s var(--ease) var(--d, 0s) both; }
-  :global(html.splash) .h-in { animation-delay: calc(var(--d, 0s) + 2.2s); }
+  :global(html.splash) .h-in { animation-play-state: paused; }
   @keyframes hero-in { from { opacity: 0; transform: translateY(16px); } }
-  @keyframes v-in { to { opacity: 1; } }
-  @keyframes hero-breathe { from { opacity: 0.65; } to { opacity: 1; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .eye-btn__ring, .hero.is-calling .eye-btn__ring { animation: none; opacity: 0.7; }
-    .hero.is-calling .eye-hint, .hero.is-nudge .hero__emblem, .arch.is-smoked .arch__smoke i { animation: none; }
-    .void.is-on .void__shadow { transform: scale(var(--s, 12)); transition: none; }
-    .leaf, .bk, .bk::before, .lock__shackle { transition: none; }
-    .bk__cast.is-on, .leaf.is-flipping .face::after, .bk.is-in .cover::before { animation: none; }
-    .void.is-swipe { transform: none; opacity: 0; transition: opacity 0.4s linear; }
+    .hero__mark.is-drift :global(.am__pupil), .hero.is-calling .eye-hint { animation: none; }
+    .hero.is-calling .eye-btn__ring { animation: none; opacity: 0.8; }
+    .sweep { display: none; }
   }
 </style>
 
 <script>
   const html = document.documentElement;
   const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const mark = hero.querySelector<HTMLElement>('[data-hero-mark]')!;
+  const svg = mark.querySelector<SVGSVGElement>('svg')!;
+  const pupil = svg.querySelector<SVGPathElement>('.am__pupil')!;
+  const edge = svg.querySelector<SVGRadialGradientElement>('[data-am-edge]')!;
+  const edgeCircle = svg.querySelector<SVGCircleElement>('.am__edge')!;
   const eye = hero.querySelector<HTMLButtonElement>('[data-eye]')!;
   const hint = hero.querySelector<HTMLElement>('[data-eye-hint]')!;
   const status = hero.querySelector<HTMLElement>('[data-hero-status]')!;
-  const arch = hero.querySelector<HTMLElement>('.arch')!;
-  const voidEl = hero.querySelector<HTMLElement>('[data-void]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const locked = () => html.classList.contains('locked');
+  // gestures only count once the splash is gone
+  const canUnlock = () => locked() && !html.classList.contains('splash');
 
-  // The song: a short clip that loops. Fetched only on the first tap, so the page loads no slower.
+  // ---------- the song (plays from the eye once the archive is open) ----------
   const SONG = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/tonight.mp3`;
   let audio: HTMLAudioElement | null = null;
   let fade = 0;
@@ -500,15 +224,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     return audio;
   };
   const playing = () => !!audio && !audio.paused;
-  const locked = () => html.classList.contains('locked');
-
   const setMusicUi = (on: boolean) => {
     eye.setAttribute('aria-pressed', String(on));
     eye.setAttribute('aria-label', on ? 'Stop music' : 'Play music');
-    hint.innerHTML = on ? '&#9834; Music on' : '&#9834; Tap the eye';
+    hint.innerHTML = on ? '&#9834; Music on' : '';
     hint.classList.toggle('is-on', on);
   };
-  // soft fade in and out (phones that ignore volume simply start and stop)
   const ramp = (a: HTMLAudioElement, to: number, done?: () => void) => {
     cancelAnimationFrame(fade);
     const from = a.volume;
@@ -530,127 +251,106 @@ const pad = (n: number) => String(n).padStart(2, '0');
     setMusicUi(on);
   };
 
-  if (locked()) eye.setAttribute('aria-label', 'Unlock the archive');
+  // ---------- the eye watches ----------
+  // pointer: the slit moves inside the almond (max 6 px on screen); the crescent's rim brightens towards it
+  let px = 0;
+  let py = 0;
+  let raf = 0;
+  const look = () => {
+    raf = 0;
+    const r = svg.getBoundingClientRect();
+    const unit = 384 / r.width; // screen px -> mark units
+    const ex = r.left + r.width * 0.6406;
+    const ey = r.top + r.height * 0.5;
+    const dx = px - ex;
+    const dy = py - ey;
+    const d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, d / 300) * 6 * unit;
+    // the slit is narrow: let it travel more sideways than up and down
+    pupil.style.transform = `translate(${((dx / d) * k).toFixed(2)}px, ${((dy / d) * k * 0.5).toFixed(2)}px)`;
+    // rim light: the point on the moon's edge nearest the pointer
+    const mx = r.left + r.width * ((256 - 64) / 384);
+    const my = r.top + r.height * 0.5;
+    const a = Math.atan2(py - my, px - mx);
+    edge.setAttribute('cx', (256 + Math.cos(a) * 168).toFixed(1));
+    edge.setAttribute('cy', (256 + Math.sin(a) * 168).toFixed(1));
+    edgeCircle.style.opacity = '1';
+  };
+  if (finePointer) {
+    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; raf ||= requestAnimationFrame(look); }, { passive: true });
+  } else if (!still) {
+    mark.classList.add('is-drift');
+  }
+  // blink every 6-10 s
+  if (!still) {
+    const blink = () => {
+      mark.classList.remove('is-blink');
+      void mark.offsetWidth;
+      mark.classList.add('is-blink');
+      setTimeout(blink, 6000 + Math.random() * 4000);
+    };
+    setTimeout(blink, 6000 + Math.random() * 4000);
+  }
 
-  // "Open the archive" (and the header's Files link) while locked: turn to smoke, ask for the eye.
+  // ---------- unlocking ----------
+  if (!locked()) setMusicUi(false);
+  let idle = 0;
+  const startIdle = () => {
+    clearTimeout(idle);
+    if (!locked()) return;
+    idle = window.setTimeout(() => {
+      if (!locked()) return;
+      hero.classList.add('is-calling');
+      status.textContent = 'Tap the eye or scroll down to open the archive.';
+    }, 6000);
+  };
+  // wait for the splash before starting the idle clock
+  if (html.classList.contains('splash')) document.addEventListener('albedo:splash-done', startIdle, { once: true });
+  else startIdle();
+
+  let opening = false;
+  function unlock(withMusic = false) {
+    if (!locked() || opening) return;
+    opening = true;
+    clearTimeout(idle);
+    if (withMusic) music(true);
+    hero.classList.remove('is-calling');
+    hero.classList.add('is-opening');
+    status.textContent = 'Archive open.';
+    const open = () => {
+      html.classList.remove('locked');
+      try { sessionStorage.setItem('albedo-open', '1'); } catch {}
+      document.getElementById('files')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    };
+    if (still) { open(); hero.classList.remove('is-opening'); return; }
+    // eye narrows (0-0.35 s), light sweeps (0.2-1.15 s), the page opens as the light passes the middle
+    setTimeout(open, 650);
+    setTimeout(() => { hero.classList.remove('is-opening'); opening = false; }, 1300);
+  }
+
+  eye.addEventListener('click', () => {
+    if (locked()) unlock(true);
+    else music(!playing());
+  });
   document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) =>
     a.addEventListener('click', (e) => {
-      if (!locked()) return; // unlocked: a normal jump to #files
+      if (!locked()) return; // already open: a normal jump to #files
       e.preventDefault();
-      getAudio(); // start fetching the song now, so it is ready when the eye opens
-      loadPictures();
-      if (!arch.classList.contains('is-smoked')) {
-        arch.classList.add('is-smoked');
-        arch.setAttribute('aria-label', 'Tap the eye to unlock the archive');
-        hero.classList.add('is-calling');
-        hint.textContent = 'Tap the eye';
-        status.textContent = 'The archive is locked. Tap the red eye to unlock it.';
-      } else {
-        hero.classList.remove('is-nudge');
-        void hero.offsetWidth;
-        hero.classList.add('is-nudge');
-      }
+      unlock();
     }),
   );
-
-  // the eye: unlock (first time), otherwise music on/off
-  let opening = false;
-  eye.addEventListener('click', () => {
-    if (!locked()) { music(!playing()); return; }
-    if (opening) return;
-    opening = true;
-    music(true);
-    loadPictures();
-    openVoid();
-  });
-
-  const book = voidEl.querySelector<HTMLElement>('[data-book]')!;
-  const leaves = [...voidEl.querySelectorAll<HTMLElement>('[data-leaf]')];
-  const castR = voidEl.querySelector<HTMLElement>('.bk__cast--r')!;
-  const castL = voidEl.querySelector<HTMLElement>('.bk__cast--l')!;
-  const timers: number[] = [];
-  const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
-
-  // the pictures only download once someone heads for the archive
-  let loaded = false;
-  const loadPictures = () => {
-    if (loaded) return;
-    loaded = true;
-    voidEl.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => { img.src = img.dataset.src!; });
-  };
-
-  // unturned leaves stack on the right (first on top); turned ones pile up on the left (last on top)
-  leaves.forEach((l, i) => { l.style.zIndex = String(100 - i); });
-  const restart = (el: HTMLElement, name: string, ms: number) => {
-    el.classList.remove('is-on');
-    el.style.setProperty('--fd', `${ms}ms`);
-    el.style.setProperty('--cast', name);
-    void el.offsetWidth;
-    el.classList.add('is-on');
-  };
-  function turn(i: number, ms: number) {
-    const leaf = leaves[i];
-    leaf.style.setProperty('--fd', `${ms}ms`);
-    leaf.style.zIndex = String(300 + i); // above both piles while in the air
-    leaf.classList.add('is-flipping', 'is-flipped');
-    restart(castR, 'cast-r', ms);
-    restart(castL, 'cast-l', ms);
-    setTimeout(() => { leaf.style.zIndex = String(150 + i); leaf.classList.remove('is-flipping'); }, ms);
-  }
-
-  function openVoid() {
-    const r = eye.getBoundingClientRect();
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    // big enough for the soft rim (about 62% of the circle's radius is solid) to clear the farthest corner
-    const far = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy));
-    voidEl.style.setProperty('--cx', `${cx}px`);
-    voidEl.style.setProperty('--cy', `${cy}px`);
-    voidEl.style.setProperty('--s', (far / 100 / 0.62).toFixed(2));
-    voidEl.hidden = false;
-    void voidEl.offsetWidth; // commit the start state, then spread
-    voidEl.classList.add('is-on');
-    status.textContent = 'Archive unlocked.';
-
-    // the book arrives, opens, and its pages riffle faster and faster like a flipbook
-    at(still ? 300 : 900, () => book.classList.add('is-in'));
-    if (still) {
-      at(900, () => { book.classList.add('is-open'); leaves.forEach((_, i) => turn(i, 0)); book.classList.add('is-unlocked'); });
-      at(2600, finish);
-    } else {
-      at(2200, () => { book.classList.add('is-open'); turn(0, 1100); });
-      let t = 3000;
-      let ms = 0;
-      for (let i = 1; i < leaves.length; i++) {
-        ms = Math.max(460, 980 - i * 42);
-        const k = i;
-        const d = ms;
-        at(t, () => turn(k, d));
-        t += Math.max(230, 640 - i * 36);
-      }
-      const done = t - Math.max(230, 640 - (leaves.length - 1) * 36) + ms;
-      at(done + 150, () => book.classList.add('is-unlocked'));
-      at(done + 1700, finish);
+  // scrolling, swiping or paging down also opens it: never leave the visitor stuck
+  addEventListener('wheel', (e) => { if (canUnlock() && e.deltaY > 4) unlock(); }, { passive: true });
+  let ty = 0;
+  addEventListener('touchstart', (e) => { ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', (e) => { if (canUnlock() && ty - e.touches[0].clientY > 24) unlock(); }, { passive: true });
+  addEventListener('keydown', (e) => {
+    if (!canUnlock()) return;
+    if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key) && !(e.target as HTMLElement).closest('button, a, input')) {
+      e.preventDefault();
+      unlock();
     }
-    voidEl.addEventListener('click', () => { if (!finished) finish(); }, { once: true });
-  }
-
-  let finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    timers.forEach(clearTimeout);
-    html.classList.remove('locked');
-    try { sessionStorage.setItem('albedo-open', '1'); } catch {}
-    hero.classList.remove('is-calling');
-    arch.classList.remove('is-smoked');
-    arch.removeAttribute('aria-label');
-    // put the archive in place under the darkness, then swipe the darkness down
-    document.getElementById('files')?.scrollIntoView({ behavior: 'instant', block: 'start' });
-    requestAnimationFrame(() => voidEl.classList.add('is-swipe'));
-    setTimeout(() => {
-      voidEl.hidden = true;
-      voidEl.classList.remove('is-on', 'is-key', 'is-swipe');
-    }, 1000);
-  }
+  });
+  // any interaction resets the idle hint
+  ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { if (locked() && !opening) { hero.classList.remove('is-calling'); startIdle(); } }, { passive: true }));
 </script>

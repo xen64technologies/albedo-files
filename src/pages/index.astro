@@ -5,6 +5,7 @@ import Splash from '../components/home/Splash.astro';
 import Hero from '../components/home/Hero.astro';
 import Files from '../components/home/Files.astro';
 import Verdicts from '../components/home/Verdicts.astro';
+import Arc from '../components/brand/Arc.astro';
 import { SITE } from '../site.config';
 
 const cases = (await getCollection('cases', ({ data }) => !data.draft)).sort(
@@ -26,5 +27,6 @@ const jsonLd = {
   <Splash slot="intro" />
   <Hero />
   <Files cases={cases} sealed={SEALED} />
+  <Arc />
   <Verdicts />
 </Base>

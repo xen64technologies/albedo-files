@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { url } from '../../lib/url';
 import { SITE } from '../../site.config';
+import Arc from '../../components/brand/Arc.astro';
 
 export async function getStaticPaths() {
   const cases = await getCollection('cases', ({ data }) => !data.draft);
@@ -32,14 +33,14 @@ const jsonLd = {
 };
 ---
 
-<Base title={d.title} description={d.summary} type="article" jsonLd={jsonLd}>
+<Base title={d.title} description={d.summary} type="article" jsonLd={jsonLd} progress>
   <article class="case">
     <header class="case__head wrap">
       <a class="case__back label" href={url('/#files')}>&larr; All files</a>
       <div class="case__tags">
-        <span class="label label--red">File {pad(d.fileNo)}</span>
+        <span class="label"><span class="slit" aria-hidden="true"></span>File {pad(d.fileNo)}</span>
         <span class="label">{d.pillar}</span>
-        <span class={`chip chip--${d.verdict}`}>{verdictLabel[d.verdict]}</span>
+        <span class="stamp" title="Verdict">{verdictLabel[d.verdict]}</span>
       </div>
       <h1>{d.title}</h1>
       <p class="case__meta label">{d.location.name} · {dateText}</p>
@@ -59,7 +60,7 @@ const jsonLd = {
 
     {lead?.image && (
       <figure class="case__lead-fig wrap">
-        <a href={lead.image.src} aria-label="Open the full-size image">
+        <a href={lead.image.src} aria-label="Open the full-size image"><span class="moon-loader" aria-hidden="true"></span>
           <Image src={lead.image} alt={lead.alt ?? ''} width={1280} />
         </a>
         <figcaption>{lead.caption}</figcaption>
@@ -71,14 +72,15 @@ const jsonLd = {
     </div>
 
     {moreEvidence.length > 0 && (
+      <Arc />
       <section class="case__sec wrap" aria-labelledby="ev-title">
-        <p class="label"><span class="label--red">A</span> / Evidence</p>
+        <p class="label"><span class="slit" aria-hidden="true"></span>A / Evidence</p>
         <h2 id="ev-title">Images &amp; <em>diagrams.</em></h2>
         <div class="evidence">
           {moreEvidence.map((e) => (
             <figure class="ev">
               {e.image ? (
-                <a href={e.image.src} aria-label="Open the full-size image"><Image src={e.image} alt={e.alt ?? ''} width={960} /></a>
+                <a href={e.image.src} aria-label="Open the full-size image"><span class="moon-loader" aria-hidden="true"></span><Image src={e.image} alt={e.alt ?? ''} width={960} /></a>
               ) : (
                 <div class="ev__note">{e.caption}</div>
               )}
@@ -90,8 +92,9 @@ const jsonLd = {
     )}
 
     {d.timeline.length > 0 && (
+      <Arc />
       <section class="case__sec wrap" aria-labelledby="tl-title">
-        <p class="label"><span class="label--red">B</span> / Timeline</p>
+        <p class="label"><span class="slit" aria-hidden="true"></span>B / Timeline</p>
         <h2 id="tl-title">How it <em>unfolded.</em></h2>
         <ol class="tl">
           {d.timeline.map((t) => (
@@ -106,8 +109,9 @@ const jsonLd = {
     )}
 
     {d.sources.length > 0 && (
+      <Arc />
       <section class="case__sec wrap" aria-labelledby="doc-title">
-        <p class="label"><span class="label--red">C</span> / Documents</p>
+        <p class="label"><span class="slit" aria-hidden="true"></span>C / Documents</p>
         <h2 id="doc-title">Sources on <em>file.</em></h2>
         <ul class="docs" role="list">
           {d.sources.map((s, i) => {
@@ -165,22 +169,55 @@ const jsonLd = {
   .case__stats { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.8rem 0 0; }
   .case__stats div { display: flex; flex-direction: column-reverse; gap: 0.3rem; }
   .case__stats dt { font: 400 0.62rem/1.3 var(--f-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
-  .case__stats dd { margin: 0; font: 600 clamp(2.2rem, 9vw, 3.2rem)/1 var(--f-display); color: var(--red); }
+  .case__stats dd { margin: 0; font: 600 clamp(2.2rem, 9vw, 3.2rem)/1 var(--f-display); color: var(--ink); }
 
   figure { margin: 0; }
-  figure a { display: block; }
+  figure a { position: relative; display: block; }
+  /* loading: the crescent fills up until the picture covers it */
+  figure .moon-loader { position: absolute; left: 50%; top: 50%; margin: -14px 0 0 -14px; }
+  figure :global(img) { position: relative; }
   figure :global(img) { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
   figcaption { margin-top: 0.7rem; font-size: 0.9rem; line-height: 1.5; color: var(--ink-faint); }
-  .case__lead-fig { margin-top: 2.2rem; }
+  .case__lead-fig { margin-top: 2.2rem; max-width: 56rem; }
 
   .case__body { margin-top: 2.4rem; }
   .prose { max-width: 40rem; }
-  .prose :global(h2) { margin: 2.4rem 0 0.8rem; font-size: clamp(1.7rem, 6.5vw, 2.3rem); }
+  .prose { counter-reset: ch; }
+  .prose :global(h2) { display: flex; align-items: center; gap: 0.8rem; margin: 2.4rem 0 0.8rem; font-size: clamp(1.7rem, 6.5vw, 2.3rem); }
+  /* chapter numbers sit inside a small crescent */
+  .prose :global(h2)::before {
+    counter-increment: ch;
+    content: counter(ch, decimal-leading-zero);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    padding-left: 1.15rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M26 3.5A17 17 0 1 0 26 36.5A20 20 0 0 1 26 3.5Z' fill='none' stroke='%23e9e4d6' stroke-opacity='.6' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+    font: 500 0.62rem/1 var(--f-mono);
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+  }
+  /* quotes are marked with the red slit */
+  .prose :global(blockquote) { position: relative; margin: 1.8rem 0; padding: 0.2rem 0 0.2rem 1.6rem; font: italic 500 1.35rem/1.4 var(--f-display); color: var(--ink); }
+  .prose :global(blockquote)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    width: 7px;
+    height: 20px;
+    background: linear-gradient(180deg, var(--eye-hi), var(--eye-mid) 50%, var(--eye-lo));
+    clip-path: path('M3.5 0C8 5 8 15 3.5 20C-1 15 -1 5 3.5 0Z');
+  }
+  .prose :global(blockquote p) { color: inherit; font: inherit; }
   .prose :global(h2:first-child) { margin-top: 0; }
   .prose :global(p) { margin: 0 0 1.1rem; font-size: 1.04rem; line-height: 1.72; color: var(--ink-dim); }
   .prose :global(strong) { color: var(--ink); font-weight: 600; }
 
-  .case__sec { margin-top: 4rem; }
+  .case__sec { margin-top: 2.2rem; }
+  .case :global(.arc) { margin-top: 3.4rem; }
   .case__sec h2 { margin: 0.6rem 0 1.5rem; font-size: clamp(1.9rem, 7vw, 2.8rem); }
   .evidence { display: grid; gap: 1.8rem; }
   @media (min-width: 760px) { .evidence { grid-template-columns: 1fr 1fr; } }
@@ -188,8 +225,8 @@ const jsonLd = {
 
   .tl { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-strong); }
   .tl li { position: relative; padding: 0 0 1.8rem 1.4rem; }
-  .tl li::before { content: ''; position: absolute; left: -5px; top: 0.25rem; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
-  .tl__date { margin: 0; color: var(--red); }
+  .tl li::before { content: ''; position: absolute; left: -5px; top: 0.25rem; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); box-shadow: inset 3px 0 0 var(--ink), 0 0 0 1px var(--line-strong); }
+  .tl__date { margin: 0; color: var(--ink-dim); }
   .tl h3 { margin: 0.4rem 0 0.3rem; font-size: 1.35rem; }
   .tl p:not(.tl__date) { margin: 0; color: var(--ink-dim); line-height: 1.6; }
 
@@ -208,7 +245,7 @@ const jsonLd = {
     text-decoration: none;
   }
   a.doc:hover { border-color: var(--line-strong); background: var(--bg-3); }
-  .doc__icon { flex: none; width: 28px; fill: none; stroke: var(--amber); stroke-width: 1.6; stroke-linejoin: round; }
+  .doc__icon { flex: none; width: 28px; fill: none; stroke: var(--ink-dim); stroke-width: 1.6; stroke-linejoin: round; }
   .doc__text { display: grid; gap: 0.3rem; }
   .doc__no { color: var(--ink-faint); }
   .doc__title { font-weight: 500; line-height: 1.35; }

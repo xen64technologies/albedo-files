@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 80 352 352" role="img" aria-label="Albedo Files"><defs>
+<radialGradient id="lit" cx="28%" cy="34%" r="80%"><stop offset="0" stop-color="#f6f1e4"/><stop offset=".7" stop-color="#e4dcc9"/><stop offset="1" stop-color="#c9c0aa"/></radialGradient>
+<radialGradient id="dark" cx="62%" cy="50%" r="70%"><stop offset="0" stop-color="#14161a"/><stop offset="1" stop-color="#0c0d10"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff2b3c" stop-opacity=".75"/><stop offset=".45" stop-color="#c8102e" stop-opacity=".22"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/></radialGradient>
+<linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a55"/><stop offset=".5" stop-color="#d0122f"/><stop offset="1" stop-color="#6e0512"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#c8102e" stop-opacity="0"/><stop offset=".6" stop-color="#c8102e" stop-opacity=".55"/><stop offset="1" stop-color="#c8102e" stop-opacity=".15"/></linearGradient>
+<clipPath id="orb"><circle cx="256" cy="256" r="168"/></clipPath>
+<mask id="crescent"><rect width="512" height="512" fill="black"/><circle cx="256" cy="256" r="168" fill="white"/><circle cx="314" cy="256" r="160" fill="black"/></mask>
+<clipPath id="eye"><path d="M 310 164 C 348 208 348 304 310 348 C 272 304 272 208 310 164 Z"/></clipPath>
+<mask id="slitcut"><rect x="0" y="0" width="2000" height="600" fill="white"/><path d="M 310 192 C 323 222 323 290 310 320 C 297 290 297 222 310 192 Z" fill="black"/></mask></defs><g mask="url(#crescent)"><circle cx="256" cy="256" r="168" fill="url(#lit)"/></g>
+<path d="M 310 164 C 348 208 348 304 310 348 C 272 304 272 208 310 164 Z" fill="url(#iris)" mask="url(#slitcut)"/>
+
+</svg>

@@ -1,16 +1,33 @@
 ---
 import { url } from '../../lib/url';
-import { Image } from 'astro:assets';
-import logo from '../../assets/brand/mr-albedo.jpg';
+
+interface Props {
+  /** Case files: a tiny moon that waxes from a sliver to full as you read. */
+  progress?: boolean;
+}
+const { progress = false } = Astro.props;
 const home = url('/');
 ---
 
 <header class="hdr">
   <div class="hdr__inner wrap">
-    <a href={home} class="hdr__logo" aria-label="The Albedo Files, home">
-      <Image class="hdr__mark" src={logo} alt="" width={72} height={72} loading="eager" />
-      <span class="hdr__word">Albedo <span>Files</span></span>
+    <a href={home} class="hdr__logo" aria-label="Albedo Files, home">
+      <img src={url('/brand/albedo-lockup.svg')} alt="" width="139" height="40" />
     </a>
+    {progress && (
+      <span class="hdr__moon" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-read>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <mask id="hdr-moon">
+              <rect width="24" height="24" fill="white" />
+              <circle class="hdr__shade" cx="12" cy="12" r="10.6" fill="black" />
+            </mask>
+          </defs>
+          <circle cx="12" cy="12" r="10" fill="#e9e4d6" mask="url(#hdr-moon)" />
+          <circle cx="12" cy="12" r="10" fill="none" stroke="rgba(233,228,214,.25)" stroke-width="1" />
+        </svg>
+      </span>
+    )}
     <nav class="hdr__nav" aria-label="Primary">
       <a href={`${home}#files`} data-archive>Files</a>
     </nav>
@@ -18,20 +35,11 @@ const home = url('/');
 </header>
 
 <style>
-  /* scrolls away with the page: nothing fixed on top of the content, nothing to recomposite */
+  /* scrolls away with the page: nothing fixed on top of the content */
   .hdr { position: absolute; inset: 0 0 auto 0; z-index: 10; }
   .hdr__inner { display: flex; align-items: center; gap: 0.75rem; height: 68px; }
-  .hdr__logo { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; text-decoration: none; color: var(--ink); }
-  .hdr__logo :global(.hdr__mark) {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid rgba(200, 16, 46, 0.7);
-    padding: 2px;
-    object-fit: cover;
-  }
-  .hdr__word { font: 500 0.72rem/1 var(--f-mono); letter-spacing: 0.28em; text-transform: uppercase; }
-  .hdr__word span { color: var(--ink-dim); }
+  .hdr__logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .hdr__logo img { height: 30px; width: auto; }
   .hdr__nav { display: flex; margin-left: auto; }
   .hdr__nav a {
     display: inline-flex;
@@ -44,9 +52,26 @@ const home = url('/');
     text-decoration: none;
     color: var(--ink-dim);
   }
-  .hdr__nav a:hover { color: var(--ink); }
-  @media (max-width: 420px) {
-    .hdr__word span { display: none; }
-    .hdr__nav a { padding: 0 0.5rem; }
-  }
+  .hdr__nav a:hover { color: var(--red); }
+
+  /* reading progress: fixed, tiny, top right */
+  .hdr__moon { position: fixed; top: 22px; right: calc(var(--gutter) + 4.5rem); width: 24px; height: 24px; z-index: 20; }
+  .hdr__moon svg { width: 100%; height: 100%; }
+  .hdr__shade { transform: translateX(calc(2px + var(--p, 0) * 22px)); }
 </style>
+
+<script>
+  const moon = document.querySelector<HTMLElement>('[data-read]');
+  if (moon) {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+      moon.style.setProperty('--p', p.toFixed(3));
+      moon.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    };
+    addEventListener('scroll', () => { raf ||= requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
+</script>

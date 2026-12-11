@@ -1,17 +1,32 @@
 ---
 /**
- * Splash (about 2.5 s, first visit of the session, homepage only).
- * Darkness, the title with a red glow and a red glitch, "by MR ALBEDO" beneath; then it swipes up. Tap to skip.
- * Pure CSS (opacity/transform/clip-path only), so it stays smooth on any phone.
- * Shown only when Base.astro's inline script adds html.splash (never with reduced motion).
+ * Splash "MOONRISE" (4 s, first visit of the session, homepage only). One continuous shot:
+ *   0.0-0.6  black, faint film grain
+ *   0.6-1.6  a hairline of light on the left grows into the crescent (the shadow disc slides right)
+ *   1.6-2.4  a red line opens into the slit eye, which glances left, right, then at you
+ *   2.4-3.2  ALBEDO types in, FILES below
+ *   3.2-4.0  the camera rushes into the slit; the black fills the screen and we land on the hero
+ * Skip is visible from the start (and skipping starts the site unlocked). Sound is off unless turned on.
+ * Reduced motion: the finished lockup for 1 s, then it goes.
  */
+import AlbedoMark from '../brand/AlbedoMark.astro';
+const word = 'ALBEDO'.split('');
 ---
 
-<div class="splash" data-splash aria-hidden="true">
-  <div class="splash__inner">
-    <p class="splash__title"><span data-text="Albedo Files">Albedo Files</span></p>
-    <p class="splash__by">by MR ALBEDO</p>
+<div class="splash" data-splash role="dialog" aria-label="Intro: Albedo Files">
+  <div class="sp__grain" aria-hidden="true"></div>
+  <div class="sp__stage" data-sp-stage aria-hidden="true">
+    <div class="sp__lockup">
+      <div class="sp__mark"><AlbedoMark /></div>
+      <div class="sp__words">
+        <p class="sp__albedo">{word.map((c, i) => <span style={`--i:${i}`}>{c}</span>)}</p>
+        <i class="sp__line"></i>
+        <p class="sp__files">Files</p>
+      </div>
+    </div>
   </div>
+  <button class="sp__btn sp__sound" type="button" aria-pressed="false" data-sp-sound>Sound off</button>
+  <button class="sp__btn sp__skip" type="button" data-sp-skip>Skip &rarr;</button>
 </div>
 
 <style>
@@ -20,73 +35,97 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
-    display: grid;
-    place-items: center;
-    background: radial-gradient(ellipse 60% 38% at 50% 48%, rgba(110, 6, 20, 0.16), transparent 70%), #010102;
-    animation: sp-out 0.8s cubic-bezier(0.7, 0, 0.25, 1) 2.05s both;
-    will-change: transform;
+    display: block;
+    overflow: hidden;
+    background: #000;
+    animation: sp-out 0.3s linear 3.7s forwards;
   }
   :global(html.splash-lock) body { overflow: hidden; }
 
-  .splash__inner { display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
-  .splash__title { margin: 0; padding: 0 0.1em; }
-  .splash__title span {
-    position: relative;
-    display: block;
-    font: 600 clamp(2.9rem, 13vw, 6rem) / 1 var(--f-display);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #e6dfcf;
-    text-shadow: 0 0 18px rgba(200, 16, 46, 0.6), 0 0 48px rgba(200, 16, 46, 0.32);
-    animation: sp-in 1.1s ease-out 0.2s both, sp-shake 2s linear both;
-  }
-  /* glitch: two red slices that jump sideways in two short bursts (well under 3 flashes a second) */
-  .splash__title span::before,
-  .splash__title span::after {
-    content: attr(data-text);
+  /* film grain: one static noise tile, nudged around a few times a second (low contrast, no flashing) */
+  .sp__grain {
     position: absolute;
-    inset: 0;
-    opacity: 0;
-    color: #ff1f3d;
+    inset: -50%;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: sp-grain 0.6s steps(3) infinite;
     pointer-events: none;
   }
-  .splash__title span::before { text-shadow: 0 0 14px rgba(255, 31, 61, 0.85); animation: sp-glitch-a 2s linear both; }
-  .splash__title span::after { color: #8a0718; text-shadow: 0 0 10px rgba(200, 16, 46, 0.7); animation: sp-glitch-b 2s linear both; }
-  .splash__by {
-    margin: 1.1rem 0 0;
+  @keyframes sp-grain {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-37px, 21px); }
+    66% { transform: translate(24px, -42px); }
+  }
+
+  .sp__stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+    animation: sp-zoom 0.8s cubic-bezier(0.7, 0, 0.95, 0.35) 3.2s forwards;
+  }
+  @keyframes sp-zoom { to { transform: scale(60); } }
+
+  .sp__lockup { display: flex; align-items: center; gap: clamp(0.6rem, 3vw, 1.6rem); padding: 0 var(--gutter); }
+  .sp__mark { width: clamp(96px, 28vw, 220px); flex: none; }
+
+  /* crescent: hidden, then a hairline on the left that grows as the shadow disc slides right */
+  .sp__mark :global(.am__moon) { opacity: 0; animation: sp-in 0.25s linear 0.6s forwards; }
+  .sp__mark :global(.am__shadow) { transform: translateX(-53px) scale(1.075); animation: sp-rise 1s cubic-bezier(0.3, 0.1, 0.25, 1) 0.6s forwards; }
+  @keyframes sp-rise { to { transform: none; } }
+  .sp__mark :global(.am__edge) { animation: sp-shimmer 1.1s ease-in-out 1s both; }
+  @keyframes sp-shimmer { 0% { opacity: 0; } 45% { opacity: 0.9; } 100% { opacity: 0.2; } }
+
+  /* the eye: a thin red line that opens with a small overshoot, then glances left, right, at you */
+  .sp__mark :global(.am__eye) { opacity: 0; transform: scaleX(0.03); animation: sp-open 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s forwards; }
+  @keyframes sp-open { 0% { opacity: 1; transform: scaleX(0.03); } 100% { opacity: 1; transform: none; } }
+  .sp__mark :global(.am__pupil) { animation: sp-glance 0.6s ease-in-out 2.15s both; }
+  @keyframes sp-glance {
+    0%, 100% { transform: none; }
+    30% { transform: translateX(-9px); }
+    65% { transform: translateX(9px); }
+  }
+
+  /* ALBEDO types in, FILES in red mono below */
+  .sp__words { display: grid; }
+  .sp__albedo { margin: 0; font: 500 clamp(2.3rem, 11vw, 6.2rem)/1 var(--f-display); letter-spacing: 0.1em; color: var(--ink); white-space: nowrap; }
+  .sp__albedo span { opacity: 0; animation: sp-in 0.01s linear calc(2.4s + var(--i) * 0.09s) forwards; }
+  .sp__line { display: block; height: 1px; margin: 0.5em 0 0.55em; background: rgba(233, 228, 214, 0.22); transform: scaleX(0); transform-origin: left; animation: sp-draw 0.4s var(--ease) 2.85s forwards; }
+  .sp__files { margin: 0; font: 600 clamp(0.8rem, 3.6vw, 1.9rem)/1 var(--f-mono); letter-spacing: 0.7em; text-transform: uppercase; color: var(--red); opacity: 0; animation: sp-in 0.35s ease-out 2.95s forwards; }
+  @keyframes sp-in { to { opacity: 1; } }
+  @keyframes sp-draw { to { transform: none; } }
+  @keyframes sp-out { to { opacity: 0; visibility: hidden; } }
+
+  .sp__btn {
+    position: absolute;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 2;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid rgba(233, 228, 214, 0.35);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.5);
     font: 500 0.66rem/1 var(--f-mono);
-    letter-spacing: 0.34em;
-    padding-left: 0.34em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #6e6a62;
-    animation: sp-fade 0.8s ease-out 0.9s both;
+    color: var(--ink);
+    cursor: pointer;
   }
+  .sp__btn:hover { border-color: var(--ink); }
+  .sp__skip { right: var(--gutter); }
+  .sp__sound { left: var(--gutter); color: var(--ink-dim); }
+  .sp__sound[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); }
+  :global(html.splash) .splash.is-skipping { animation: sp-out 0.3s linear forwards; }
+  .splash.is-skipping .sp__stage { animation-play-state: paused; }
 
-  :global(html.splash) .splash.is-skipping { animation: sp-out 0.5s cubic-bezier(0.7, 0, 0.25, 1) both; }
-
-  @keyframes sp-fade { from { opacity: 0; } }
-  @keyframes sp-in { from { opacity: 0; transform: scale(0.97); } }
-  @keyframes sp-out { to { transform: translateY(-100%); } }
-  @keyframes sp-shake {
-    0%, 59%, 67%, 84%, 89%, 100% { transform: none; }
-    60% { transform: translateX(2px); }
-    63% { transform: translateX(-2px) skewX(-4deg); }
-    85% { transform: translateX(-3px); }
-    87% { transform: translateX(2px) skewX(3deg); }
-  }
-  @keyframes sp-glitch-a {
-    0%, 59%, 67%, 84%, 89%, 100% { opacity: 0; transform: none; }
-    60% { opacity: 0.95; clip-path: inset(12% 0 62% 0); transform: translateX(-7px); }
-    63% { opacity: 0.95; clip-path: inset(58% 0 18% 0); transform: translateX(6px); }
-    66% { opacity: 0.85; clip-path: inset(34% 0 44% 0); transform: translateX(-3px); }
-    85% { opacity: 0.95; clip-path: inset(70% 0 8% 0); transform: translateX(8px); }
-    88% { opacity: 0.85; clip-path: inset(22% 0 60% 0); transform: translateX(-5px); }
-  }
-  @keyframes sp-glitch-b {
-    0%, 59%, 67%, 84%, 89%, 100% { opacity: 0; transform: none; }
-    61% { opacity: 0.9; clip-path: inset(40% 0 38% 0); transform: translateX(7px); }
-    64% { opacity: 0.9; clip-path: inset(6% 0 76% 0); transform: translateX(-6px); }
-    86% { opacity: 0.9; clip-path: inset(48% 0 30% 0); transform: translateX(-7px); }
+  /* reduced motion: the finished lockup, held for a second */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.splash) .splash { animation: sp-out 0.4s linear 1s forwards !important; animation-duration: 0.4s !important; }
+    .sp__stage, .sp__grain { animation: none !important; }
+    .sp__mark :global(.am__moon), .sp__mark :global(.am__eye), .sp__albedo span, .sp__files { opacity: 1; animation: none !important; transform: none; }
+    .sp__mark :global(.am__shadow), .sp__line { transform: none; animation: none !important; }
+    .sp__mark :global(.am__pupil), .sp__mark :global(.am__edge) { animation: none !important; }
   }
 </style>
 
@@ -95,11 +134,53 @@
   const html = document.documentElement;
   if (el && html.classList.contains('splash')) {
     html.classList.add('splash-lock');
-    const done = () => { html.classList.remove('splash-lock'); el.remove(); };
+    const stage = el.querySelector<HTMLElement>('[data-sp-stage]')!;
+    const eye = el.querySelector<SVGGElement>('.am__eye');
+    // zoom into the slit: put the camera's origin on the eye
+    requestAnimationFrame(() => {
+      const r = eye?.getBoundingClientRect();
+      if (r && r.width) {
+        // the eye starts squashed (scaleX ~0), so take its centre, which does not move
+        stage.style.setProperty('--ox', `${r.left + r.width / 2}px`);
+        stage.style.setProperty('--oy', `${r.top + r.height / 2}px`);
+      }
+    });
+
+    let sfx: typeof import('../../scripts/sfx') | null = null;
+    const t0 = performance.now();
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      sfx?.stopHum(0.8);
+      el.remove();
+      html.classList.remove('splash', 'splash-lock');
+      document.dispatchEvent(new CustomEvent('albedo:splash-done'));
+    };
     el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName.includes('sp-out')) done(); });
-    const skip = () => el.classList.add('is-skipping');
-    el.addEventListener('click', skip);
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') skip(); }, { once: true });
-    setTimeout(done, 4000); // safety net if animations never run
+    setTimeout(done, 5000); // safety net
+
+    const skip = () => {
+      if (finished || el.classList.contains('is-skipping')) return;
+      // skipping the intro means: straight into an open archive
+      try { sessionStorage.setItem('albedo-open', '1'); } catch {}
+      html.classList.remove('locked');
+      el.classList.add('is-skipping');
+    };
+    el.querySelector('[data-sp-skip]')!.addEventListener('click', skip);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') skip(); });
+
+    const soundBtn = el.querySelector<HTMLButtonElement>('[data-sp-sound]')!;
+    soundBtn.addEventListener('click', async () => {
+      const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+      soundBtn.setAttribute('aria-pressed', String(on));
+      soundBtn.textContent = on ? 'Sound on' : 'Sound off';
+      sfx ??= await import('../../scripts/sfx');
+      if (on) {
+        sfx.startHum();
+        const left = 3.2 - (performance.now() - t0) / 1000;
+        if (left > 0) sfx.whoosh(left);
+      } else sfx.stopHum(0.3);
+    });
   } else el?.remove();
 </script>

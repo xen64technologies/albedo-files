@@ -7,6 +7,9 @@
 @import '@fontsource/cormorant-garamond/latin-500-italic.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
 
 :root {
   --bg: #07090c;
@@ -19,12 +22,16 @@
   --line-strong: rgba(233, 228, 214, 0.22);
   --red: #c8102e;
   --red-soft: rgba(200, 16, 46, 0.14);
-  --teal: #5f8c8a;
-  --amber: #d8b45a;
+  /* brand: cream = light/answers, black = the unknown, red = the eye watching (use sparingly) */
+  --cream-hi: #f6f1e4;
+  --cream-lo: #c9c0aa;
+  --eye-hi: #ff4a55;
+  --eye-mid: #d0122f;
+  --eye-lo: #6e0512;
 
   --f-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --f-mono: 'IBM Plex Mono', ui-monospace, 'Consolas', monospace;
-  --f-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: clamp(1.25rem, 5vw, 3rem);
@@ -57,13 +64,14 @@ body {
   overflow-x: clip;
 }
 img, svg { display: block; max-width: 100%; }
-a { color: inherit; }
+a { color: inherit; transition: color 0.2s; }
+a:hover { color: var(--red); }
 button { font: inherit; color: inherit; }
 h1, h2, h3 { font-family: var(--f-display); font-weight: 500; line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
 p { margin: 0 0 1em; }
-::selection { background: var(--red); color: var(--ink); }
+::selection { background: var(--ink); color: var(--bg); }
 
-:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
 .sr-only {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -87,7 +95,36 @@ p { margin: 0 0 1em; }
   text-transform: uppercase;
   color: var(--ink-dim);
 }
-.label--red { color: var(--red); }
+.label--red { color: var(--ink); }
+/* the red slit: the brand's bullet / marker */
+.slit {
+  display: inline-block;
+  width: 6px;
+  height: 16px;
+  margin-right: 0.7em;
+  vertical-align: -0.12em;
+  background: linear-gradient(180deg, var(--eye-hi), var(--eye-mid) 50%, var(--eye-lo));
+  clip-path: path('M3 0C7 4 7 12 3 16C-1 12 -1 4 3 0Z');
+  -webkit-mask: radial-gradient(ellipse 22% 38% at 50% 50%, transparent 98%, #000 100%);
+  mask: radial-gradient(ellipse 22% 38% at 50% 50%, transparent 98%, #000 100%);
+}
+/* thin crescent arc: section divider */
+.arc { display: block; width: min(100%, 520px); height: 22px; margin: 0 auto; color: var(--line-strong); }
+.arc path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* loading state: the crescent fills up */
+.moon-loader {
+  display: inline-block;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--cream-hi), var(--cream-lo));
+  -webkit-mask: radial-gradient(circle at var(--m, 30%) 50%, transparent 47%, #000 49%);
+  mask: radial-gradient(circle at var(--m, 30%) 50%, transparent 47%, #000 49%);
+  animation: wax 1.6s ease-in-out infinite alternate;
+  opacity: 0.8;
+}
+@property --m { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+@keyframes wax { from { --m: 30%; } to { --m: 160%; } }
 .section-head { max-width: 40rem; margin-bottom: clamp(2rem, 6vw, 3rem); }
 .section-head h2 { font-size: clamp(2.3rem, 8vw, 3.6rem); margin: 0.8rem 0 0.9rem; }
 .section-head h2 em { color: var(--ink-dim); }
@@ -105,11 +142,31 @@ p { margin: 0 0 1em; }
   letter-spacing: 0.16em; text-transform: uppercase;
   text-decoration: none; color: var(--ink);
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: rgba(233, 228, 214, 0.55);
   transition: background-color 0.25s, border-color 0.25s, color 0.25s;
 }
-.btn:hover { border-color: var(--ink-dim); }
+/* hover: a soft crescent of light sweeps across */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: -40%;
+  width: 40%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 0% 50%, transparent 52%, rgba(246, 241, 228, 0.28) 60%, transparent 72%);
+  transform: translateX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.btn:hover { border-color: var(--ink); color: var(--ink); }
+.btn:hover::after { opacity: 1; transform: translateX(380%); transition: transform 0.9s var(--ease), opacity 0.2s; }
 .btn--primary { background: var(--red); border-color: var(--red); color: #fff; }
-.btn--primary:hover { background: #a90d26; border-color: #a90d26; }
+.btn--primary:hover { background: #a90d26; border-color: #a90d26; color: #fff; }
 
 /* ---------- status chip (verdicts + legend labels) ---------- */
 .chip {
@@ -122,16 +179,35 @@ p { margin: 0 0 1em; }
   white-space: nowrap;
 }
 .chip::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.chip--explained { color: var(--teal); }
-.chip--debated { color: var(--amber); }
-.chip--unsolved, .chip--legend, .chip--unproven, .chip--myth, .chip--theory { color: #e3707f; }
+/* no accent colours: cream shades only. Red is kept for the case file's verdict stamp. */
+.chip--explained { color: var(--ink); background: rgba(233, 228, 214, 0.1); }
+.chip--debated { color: var(--ink-dim); }
+.chip--unsolved { color: var(--ink-dim); border-style: dashed; }
 .chip--sealed { color: var(--ink-faint); }
+/* the verdict stamp (case files): red, pressed in at an angle */
+.stamp {
+  display: inline-block;
+  padding: 0.45rem 0.8rem 0.4rem;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  font: 600 0.78rem/1 var(--f-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red);
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 1px rgba(200, 16, 46, 0.35);
+}
 
 /* ---------- line-art (shared by the hero emblem and legend cards) ---------- */
 .art { width: 100%; height: auto; overflow: visible; stroke: currentColor; fill: none; }
 .art .k { fill: var(--bg-2); stroke: currentColor; }
 .art .r { stroke: var(--red); }
 .art .r-fill { fill: var(--red); stroke: none; }
+/* legend icons in the brand: thin cream line-art only, never red */
+.mono .art .r { stroke: currentColor; }
+.mono .art .r-fill { fill: currentColor; }
+.mono .art .k { fill: var(--bg); }
+.mono .art .moai__eye { display: none; }
 .art .art__txt { font: 500 8px var(--f-mono); letter-spacing: 0.14em; fill: currentColor; stroke: none; opacity: 0.75; }
 .art .moai__eye { fill: var(--red); stroke: none; opacity: 0; }
 .art .eye__pupil { fill: var(--red); stroke: none; }
@@ -146,6 +222,6 @@ html.js .rv.in { opacity: 1; transform: none; }
   html.js .rv { opacity: 1; transform: none; }
 }
 
-/* Locked archive (homepage, until the eye is tapped): only the hero exists, nothing scrolls. */
+/* Locked archive (homepage): only the hero exists until the eye, a scroll, the button or the nav opens it. */
 html.locked, html.locked body { overflow: hidden; overscroll-behavior: none; }
 html.locked main > :not(.hero), html.locked .ftr { display: none; }

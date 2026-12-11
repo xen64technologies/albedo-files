@@ -1,0 +1,69 @@
+---
+/**
+ * The ALBEDO mark, inline so each part can be animated on its own:
+ *   .am__moon    the lit crescent (cream)            .am__shadow  the dark disc that cuts the crescent (in the mask)
+ *   .am__edge    a brighter rim that can follow the pointer (gradient centre set from JS)
+ *   .am__eye     the red almond                      .am__pupil   the black slit inside it (in the mask)
+ * Geometry matches public/brand/albedo-mark.svg (viewBox 64 64 384 384, eye centred at 310, 256).
+ */
+interface Props {
+  class?: string;
+  /** Accessible name. Omit (or pass '') when the mark is decorative. */
+  label?: string;
+}
+const { class: cls = '', label = '' } = Astro.props;
+// ids must be unique when the mark appears more than once on a page
+const u = `am${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class={`am ${cls}`}
+  viewBox="64 64 384 384"
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
+  data-am
+>
+  <defs>
+    <radialGradient id={`${u}-lit`} cx="28%" cy="34%" r="80%">
+      <stop offset="0" stop-color="#f6f1e4" />
+      <stop offset=".7" stop-color="#e4dcc9" />
+      <stop offset="1" stop-color="#c9c0aa" />
+    </radialGradient>
+    <radialGradient id={`${u}-edge`} gradientUnits="userSpaceOnUse" cx="90" cy="256" r="150" data-am-edge>
+      <stop offset="0" stop-color="#fffdf6" stop-opacity=".75" />
+      <stop offset=".55" stop-color="#fffdf6" stop-opacity=".12" />
+      <stop offset="1" stop-color="#fffdf6" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${u}-iris`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4a55" />
+      <stop offset=".5" stop-color="#d0122f" />
+      <stop offset="1" stop-color="#6e0512" />
+    </linearGradient>
+    <mask id={`${u}-cres`} maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="black" />
+      <circle cx="256" cy="256" r="168" fill="white" />
+      <circle class="am__shadow" cx="314" cy="256" r="160" fill="black" />
+    </mask>
+    <mask id={`${u}-slit`} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">
+      <rect width="600" height="600" fill="white" />
+      <path class="am__pupil" d="M 310 192 C 323 222 323 290 310 320 C 297 290 297 222 310 192 Z" fill="black" />
+    </mask>
+  </defs>
+  <g class="am__moon" mask={`url(#${u}-cres)`}>
+    <circle cx="256" cy="256" r="168" fill={`url(#${u}-lit)`} />
+    <circle class="am__edge" cx="256" cy="256" r="168" fill={`url(#${u}-edge)`} />
+  </g>
+  <g class="am__eye">
+    <path class="am__almond" d="M 310 164 C 348 208 348 304 310 348 C 272 304 272 208 310 164 Z" fill={`url(#${u}-iris)`} mask={`url(#${u}-slit)`} />
+  </g>
+</svg>
+
+<style>
+  .am { display: block; width: 100%; height: auto; overflow: visible; }
+  /* every moving part turns around its own centre */
+  .am :global(.am__shadow),
+  .am :global(.am__eye),
+  .am :global(.am__pupil) { transform-box: fill-box; transform-origin: 50% 50%; }
+  .am :global(.am__edge) { opacity: 0; transition: opacity 0.6s ease; }
+</style>
