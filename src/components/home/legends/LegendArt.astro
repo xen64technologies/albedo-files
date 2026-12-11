@@ -5,7 +5,7 @@
  * Plain strokes, no SVG filters: they cost too much on phones.
  */
 interface Props {
-  name: 'ufo' | 'nessie' | 'stonehenge' | 'moai' | 'mummy' | 'multiverse' | 'blackhole' | 'bermuda' | 'illuminati';
+  name: 'ufo' | 'nessie' | 'monoliths' | 'ghost' | 'mummy' | 'multiverse' | 'blackhole' | 'bermuda' | 'illuminati';
 }
 const { name } = Astro.props;
 
@@ -74,47 +74,6 @@ const rays = Array.from({ length: 24 }, (_, i) => {
     <g class="nessie__fog" fill="none" stroke-width="1.2" opacity=".5">
       <path d="M-10 140 Q40 132 90 140 T190 140 T310 138" stroke-dasharray="40 14" />
       <path d="M-10 148 Q60 142 120 150 T250 146 T320 150" stroke-dasharray="60 20" opacity=".7" />
-    </g>
-  </svg>
-)}
-{name === 'stonehenge' && (
-  <svg viewBox="0 0 320 160" class="art" aria-hidden="true">
-    <g>
-      <path d="M106 140 A54 54 0 0 1 214 140" fill="none" class="r" stroke-width="1.4" />
-      <g class="r" stroke-width=".8" opacity=".55" fill="none">
-        <path d="M160 74 V60 M128 84 L120 72 M192 84 L200 72 M106 104 L94 96 M214 104 L226 96" />
-      </g>
-      <path d="M0 140 H320" fill="none" stroke-width="1" />
-      <path d="M20 146 l3 -5 M60 146 l2 -6 M250 146 l-3 -5 M290 146 l2 -5" fill="none" stroke-width=".7" opacity=".5" />
-      <polygon class="k" points="40,140 42,72 62,70 64,140" stroke-width="1.4" />
-      <polygon class="k" points="80,140 82,74 100,72 102,140" stroke-width="1.4" />
-      <polygon class="k" points="34,72 36,58 106,56 108,70" stroke-width="1.4" />
-      <polygon class="k" points="136,140 138,54 158,52 160,140" stroke-width="1.6" />
-      <polygon class="k" points="174,140 176,52 196,54 196,140" stroke-width="1.6" />
-      <polygon class="k" points="130,54 132,38 202,36 204,52" stroke-width="1.6" />
-      <polygon class="k" points="232,140 234,80 252,80 254,140" stroke-width="1.3" />
-      <polygon class="k" points="266,140 268,96 284,94 286,140" stroke-width="1.2" />
-      <polygon class="k" points="226,140 230,128 296,132 292,142" stroke-width="1.2" />
-      <polygon class="k" points="112,140 114,110 124,108 126,140" stroke-width="1.1" />
-    </g>
-  </svg>
-)}
-{name === 'moai' && (
-  <svg viewBox="0 0 180 280" class="art" aria-hidden="true">
-    <g>
-      <path class="k" d="M64 30 L124 30 Q138 32 138 54 L134 128 Q132 148 126 166 L124 206 L66 206 L62 166 Q56 148 54 128 L50 54 Q50 32 64 30Z" stroke-width="2" />
-      <path d="M52 74 Q94 64 136 74" fill="none" stroke-width="2.6" />
-      <path d="M56 80 Q94 72 132 80" fill="none" stroke-width=".8" opacity=".5" />
-      <path d="M72 80 Q78 88 86 82 M102 82 Q110 88 116 80" fill="none" stroke-width="1.2" />
-      <ellipse class="moai__eye" cx="79" cy="84" rx="5" ry="3" />
-      <ellipse class="moai__eye" cx="109" cy="84" rx="5" ry="3" />
-      <path d="M94 76 L84 126 Q86 134 94 132 Q102 134 104 126 Z" fill="none" stroke-width="1.4" />
-      <path d="M86 128 q-4 -2 -6 2 M102 128 q4 -2 6 2" fill="none" stroke-width="1" />
-      <path d="M74 150 L114 150 M80 157 Q94 160 108 157" fill="none" stroke-width="1.4" />
-      <path d="M51 82 Q40 84 41 104 L44 140 Q48 146 54 142 M137 82 Q148 84 147 104 L144 140 Q140 146 134 142" fill="none" stroke-width="1.3" />
-      <path d="M72 182 Q94 190 116 182" fill="none" stroke-width=".8" opacity=".6" />
-      <path class="k" d="M40 206 L148 206 L146 236 L42 236 Z" stroke-width="1.6" />
-      <path d="M20 236 H168 L168 256 H20 Z M20 246 H168 M60 236 V246 M110 236 V246 M86 246 V256 M140 246 V256 M40 246 V256" fill="none" stroke-width="1" opacity=".8" />
     </g>
   </svg>
 )}
@@ -207,6 +166,60 @@ const rays = Array.from({ length: 24 }, (_, i) => {
       <circle cx="110" cy="118" r="14" stroke-width="1.2" />
       <circle cx="110" cy="118" r="6" fill="currentColor" stroke="none" />
       <path d="M84 104 l-4 -7 M97 97 l-2 -8 M110 95 v-8 M123 97 l2 -8 M136 104 l4 -7" stroke-width=".9" />
+    </g>
+  </svg>
+)}
+{name === 'monoliths' && (
+  <svg viewBox="0 0 372 190" class="art" aria-hidden="true">
+    <g transform="translate(0 44) scale(.8125)">
+    <g>
+      <path d="M106 140 A54 54 0 0 1 214 140" fill="none" class="r" stroke-width="1.4" />
+      <g class="r" stroke-width=".8" opacity=".55" fill="none">
+        <path d="M160 74 V60 M128 84 L120 72 M192 84 L200 72 M106 104 L94 96 M214 104 L226 96" />
+      </g>
+      <path d="M0 140 H320" fill="none" stroke-width="1" />
+      <path d="M20 146 l3 -5 M60 146 l2 -6 M250 146 l-3 -5 M290 146 l2 -5" fill="none" stroke-width=".7" opacity=".5" />
+      <polygon class="k" points="40,140 42,72 62,70 64,140" stroke-width="1.4" />
+      <polygon class="k" points="80,140 82,74 100,72 102,140" stroke-width="1.4" />
+      <polygon class="k" points="34,72 36,58 106,56 108,70" stroke-width="1.4" />
+      <polygon class="k" points="136,140 138,54 158,52 160,140" stroke-width="1.6" />
+      <polygon class="k" points="174,140 176,52 196,54 196,140" stroke-width="1.6" />
+      <polygon class="k" points="130,54 132,38 202,36 204,52" stroke-width="1.6" />
+      <polygon class="k" points="232,140 234,80 252,80 254,140" stroke-width="1.3" />
+      <polygon class="k" points="266,140 268,96 284,94 286,140" stroke-width="1.2" />
+      <polygon class="k" points="226,140 230,128 296,132 292,142" stroke-width="1.2" />
+      <polygon class="k" points="112,140 114,110 124,108 126,140" stroke-width="1.1" />
+    </g>
+    </g>
+    <g transform="translate(250 0) scale(.667)">
+    <g>
+      <path class="k" d="M64 30 L124 30 Q138 32 138 54 L134 128 Q132 148 126 166 L124 206 L66 206 L62 166 Q56 148 54 128 L50 54 Q50 32 64 30Z" stroke-width="2" />
+      <path d="M52 74 Q94 64 136 74" fill="none" stroke-width="2.6" />
+      <path d="M56 80 Q94 72 132 80" fill="none" stroke-width=".8" opacity=".5" />
+      <path d="M72 80 Q78 88 86 82 M102 82 Q110 88 116 80" fill="none" stroke-width="1.2" />
+      <ellipse class="moai__eye" cx="79" cy="84" rx="5" ry="3" />
+      <ellipse class="moai__eye" cx="109" cy="84" rx="5" ry="3" />
+      <path d="M94 76 L84 126 Q86 134 94 132 Q102 134 104 126 Z" fill="none" stroke-width="1.4" />
+      <path d="M86 128 q-4 -2 -6 2 M102 128 q4 -2 6 2" fill="none" stroke-width="1" />
+      <path d="M74 150 L114 150 M80 157 Q94 160 108 157" fill="none" stroke-width="1.4" />
+      <path d="M51 82 Q40 84 41 104 L44 140 Q48 146 54 142 M137 82 Q148 84 147 104 L144 140 Q140 146 134 142" fill="none" stroke-width="1.3" />
+      <path d="M72 182 Q94 190 116 182" fill="none" stroke-width=".8" opacity=".6" />
+      <path class="k" d="M40 206 L148 206 L146 236 L42 236 Z" stroke-width="1.6" />
+      <path d="M20 236 H168 L168 256 H20 Z M20 246 H168 M60 236 V246 M110 236 V246 M86 246 V256 M140 246 V256 M40 246 V256" fill="none" stroke-width="1" opacity=".8" />
+    </g>
+    </g>
+  </svg>
+)}
+{name === 'ghost' && (
+  <svg viewBox="0 0 200 230" class="art" aria-hidden="true">
+    <g>
+      <path class="k" d="M100 18 C142 18 162 52 162 98 L162 186 Q151 204 138 188 Q126 206 113 190 Q100 206 87 190 Q74 206 62 188 Q49 204 38 186 L38 98 C38 52 58 18 100 18 Z" stroke-width="1.6" />
+      <path d="M40 112 Q16 120 20 142 M160 112 Q184 118 182 138" fill="none" stroke-width="1.2" />
+      <ellipse cx="80" cy="86" rx="8" ry="12" fill="currentColor" stroke="none" />
+      <ellipse cx="120" cy="86" rx="8" ry="12" fill="currentColor" stroke="none" />
+      <ellipse cx="100" cy="126" rx="9" ry="13" fill="none" stroke-width="1.2" />
+      <path d="M56 50 Q70 32 92 28" fill="none" stroke-width=".7" opacity=".5" />
+      <path d="M8 70 H22 M4 84 H16 M178 60 H194 M184 74 H196 M60 218 H80 M110 222 H140" fill="none" stroke-width=".8" stroke-dasharray="3 4" opacity=".55" />
     </g>
   </svg>
 )}

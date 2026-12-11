@@ -13,7 +13,7 @@ import LegendArt from './legends/LegendArt.astro';
  * After 6 s idle the eye pulses and says how to get in. After unlocking, the eye plays the music.
  */
 type Art = Parameters<typeof LegendArt>[0]['name'];
-const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'stonehenge', 'mummy', 'moai', 'illuminati', 'bermuda', 'multiverse'];
+const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost', 'illuminati', 'bermuda', 'multiverse'];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
@@ -22,7 +22,7 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'stonehenge', 'mummy', 'moai'
     <div class="hero__emblem h-in" style="--d:0.05s">
       <ul class="ring mono" aria-hidden="true">
         {ring.map((a, i) => (
-          <li style={`--a:${(i * 360) / ring.length}deg`}><LegendArt name={a} /></li>
+          <li class={a === 'monoliths' ? 'wide' : undefined} style={`--a:${(i * 360) / ring.length}deg`}><LegendArt name={a} /></li>
         ))}
       </ul>
       <div class="hero__mark" data-hero-mark>
@@ -89,6 +89,7 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'stonehenge', 'mummy', 'moai'
     transform: rotate(var(--a)) translateY(calc(var(--box) * -0.43)) rotate(calc(var(--a) * -1));
     opacity: 0.32;
   }
+  .ring li.wide { width: calc(var(--box) * 0.21); }
   .ring :global(svg) { width: 100%; height: auto; }
   .ring :global(svg *) { vector-effect: non-scaling-stroke; stroke-width: 1px; }
   .hero__mark { position: absolute; left: 50%; top: 50%; width: 54%; translate: -50% -50%; }
