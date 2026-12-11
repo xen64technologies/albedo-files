@@ -13,7 +13,7 @@ import LegendArt from './legends/LegendArt.astro';
  * After 6 s idle the eye pulses and says how to get in. After unlocking, the eye plays the music.
  */
 type Art = Parameters<typeof LegendArt>[0]['name'];
-const ring: Art[] = ['ufo', 'nessie', 'stonehenge', 'bigfoot', 'moai', 'atlantis', 'fort', 'crop'];
+const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'stonehenge', 'mummy', 'moai', 'evil', 'bermuda', 'multiverse'];
 ---
 
 <section class="hero" aria-labelledby="hero-title" data-hero>
@@ -22,7 +22,7 @@ const ring: Art[] = ['ufo', 'nessie', 'stonehenge', 'bigfoot', 'moai', 'atlantis
     <div class="hero__emblem h-in" style="--d:0.05s">
       <ul class="ring mono" aria-hidden="true">
         {ring.map((a, i) => (
-          <li style={`--a:${(i * 360) / ring.length + 22.5}deg`}><LegendArt name={a} /></li>
+          <li style={`--a:${(i * 360) / ring.length}deg`}><LegendArt name={a} /></li>
         ))}
       </ul>
       <div class="hero__mark" data-hero-mark>
