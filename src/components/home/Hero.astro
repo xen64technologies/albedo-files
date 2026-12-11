@@ -11,6 +11,8 @@ import LegendArt from './legends/LegendArt.astro';
  * swiping down, "Open the archive", or the Files link. All four play the same animation:
  * the eye narrows, a crescent of light sweeps across, the page opens onto the files.
  * After 6 s idle the eye pulses and says how to get in. After unlocking, the eye plays the music.
+ * Tapping the eye while the archive is still locked plays the title film first (skippable);
+ * the archive opens when it ends or is skipped.
  */
 type Art = Parameters<typeof LegendArt>[0]['name'];
 const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost', 'illuminati', 'bermuda', 'multiverse'];
@@ -43,6 +45,11 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
       </a>
     </div>
     <p class="sr-only" aria-live="polite" data-hero-status></p>
+  </div>
+  <!-- the title film: plays from the eye, skippable -->
+  <div class="film" role="dialog" aria-modal="true" aria-label="Albedo Files title sequence" hidden data-film>
+    <video class="film__video" playsinline preload="none" data-film-video></video>
+    <button class="film__skip label" type="button" data-film-skip>Skip intro <span aria-hidden="true">&rsaquo;</span></button>
   </div>
   <!-- the unlock: a crescent of light sweeping across the screen -->
   <div class="sweep" aria-hidden="true" data-sweep><i></i></div>
@@ -183,6 +190,37 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
   .hero.is-opening .sweep { visibility: visible; }
   .hero.is-opening .sweep i { transform: translateX(105vw); transition: transform 0.95s cubic-bezier(0.6, 0, 0.3, 1) 0.2s; }
 
+  /* the title film */
+  .film {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    background: #000;
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+  .film[hidden] { display: none; }
+  .film.is-on { opacity: 1; }
+  .film__video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .film__skip {
+    position: absolute;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    min-height: 44px;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid rgba(233, 228, 214, 0.28);
+    border-radius: 999px;
+    background: rgba(6, 8, 9, 0.55);
+    color: var(--ink);
+    letter-spacing: 0.24em;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .film__skip:hover, .film__skip:focus-visible { border-color: var(--ink); background: rgba(6, 8, 9, 0.8); }
+
   /* entrance: waits until the splash has finished */
   .h-in { animation: hero-in 0.9s var(--ease) var(--d, 0s) both; }
   :global(html.splash) .h-in { animation-play-state: paused; }
@@ -209,8 +247,13 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const locked = () => html.classList.contains('locked');
-  // gestures only count once the splash is gone
-  const canUnlock = () => locked() && !html.classList.contains('splash');
+  // ---------- the title film ----------
+  const film = hero.querySelector<HTMLElement>('[data-film]')!;
+  const video = film.querySelector<HTMLVideoElement>('[data-film-video]')!;
+  const skip = film.querySelector<HTMLButtonElement>('[data-film-skip]')!;
+  let filming = false;
+  // gestures only count once the splash is gone, and never while the film plays
+  const canUnlock = () => locked() && !html.classList.contains('splash') && !filming;
 
   // ---------- the song (plays from the eye once the archive is open) ----------
   const SONG = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/audio/intro.mp3`;
@@ -329,8 +372,40 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
     setTimeout(() => { hero.classList.remove('is-opening'); opening = false; }, 1300);
   }
 
+  // the film plays full screen; when it ends (or is skipped) the archive opens
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+  function playFilm() {
+    filming = true;
+    clearTimeout(idle);
+    hero.classList.remove('is-calling');
+    const big = Math.max(screen.width, screen.height) * devicePixelRatio > 1600;
+    video.src = `${BASE}/video/albedo-intro-${big ? 1080 : 720}.mp4`;
+    film.hidden = false;
+    requestAnimationFrame(() => film.classList.add('is-on'));
+    status.textContent = 'Playing the title sequence. Press Escape to skip.';
+    video.play().catch(() => endFilm());
+    skip.focus({ preventScroll: true });
+  }
+  function endFilm() {
+    if (!filming) return;
+    filming = false;
+    video.pause();
+    film.classList.remove('is-on');
+    setTimeout(() => {
+      film.hidden = true;
+      video.removeAttribute('src');
+      video.load();
+      eye.focus({ preventScroll: true });
+      unlock();
+    }, 500);
+  }
+  video.addEventListener('ended', endFilm);
+  skip.addEventListener('click', endFilm);
+  addEventListener('keydown', (e) => { if (filming && e.key === 'Escape') endFilm(); });
+
   eye.addEventListener('click', () => {
-    if (locked()) unlock(true);
+    // flashing images: visitors who ask for less motion go straight in
+    if (locked()) (still ? unlock(true) : playFilm());
     else music(!playing());
   });
   document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) =>
@@ -353,5 +428,5 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
     }
   });
   // any interaction resets the idle hint
-  ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { if (locked() && !opening) { hero.classList.remove('is-calling'); startIdle(); } }, { passive: true }));
+  ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { if (locked() && !opening && !filming) { hero.classList.remove('is-calling'); startIdle(); } }, { passive: true }));
 </script>

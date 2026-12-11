@@ -1,0 +1,268 @@
+[
+ {
+  "start": 0.0,
+  "end": 20.5,
+  "text": "Close the curtains, dim the light, the moon is only half tonight. One side sleeping, one side sees, a little red eye between the trees. Come and open the files with me, every secret wants to be free.",
+  "words": [
+   {
+    "w": "Close",
+    "start": 0.0,
+    "end": 1.44,
+    "p": 0.03
+   },
+   {
+    "w": "the",
+    "start": 1.44,
+    "end": 1.74,
+    "p": 0.99
+   },
+   {
+    "w": "curtains,",
+    "start": 1.74,
+    "end": 2.58,
+    "p": 0.99
+   },
+   {
+    "w": "dim",
+    "start": 2.88,
+    "end": 3.02,
+    "p": 1.0
+   },
+   {
+    "w": "the",
+    "start": 3.02,
+    "end": 3.42,
+    "p": 1.0
+   },
+   {
+    "w": "light,",
+    "start": 3.42,
+    "end": 3.92,
+    "p": 0.97
+   },
+   {
+    "w": "the",
+    "start": 4.24,
+    "end": 4.38,
+    "p": 0.74
+   },
+   {
+    "w": "moon",
+    "start": 4.38,
+    "end": 4.72,
+    "p": 0.99
+   },
+   {
+    "w": "is",
+    "start": 4.72,
+    "end": 4.96,
+    "p": 0.99
+   },
+   {
+    "w": "only",
+    "start": 4.96,
+    "end": 5.6,
+    "p": 0.99
+   },
+   {
+    "w": "half",
+    "start": 5.6,
+    "end": 6.14,
+    "p": 1.0
+   },
+   {
+    "w": "tonight.",
+    "start": 6.14,
+    "end": 6.94,
+    "p": 0.51
+   },
+   {
+    "w": "One",
+    "start": 7.66,
+    "end": 7.84,
+    "p": 0.96
+   },
+   {
+    "w": "side",
+    "start": 7.84,
+    "end": 8.18,
+    "p": 0.97
+   },
+   {
+    "w": "sleeping,",
+    "start": 8.18,
+    "end": 8.86,
+    "p": 0.58
+   },
+   {
+    "w": "one",
+    "start": 9.22,
+    "end": 9.44,
+    "p": 0.99
+   },
+   {
+    "w": "side",
+    "start": 9.44,
+    "end": 9.88,
+    "p": 0.99
+   },
+   {
+    "w": "sees,",
+    "start": 9.88,
+    "end": 10.38,
+    "p": 0.95
+   },
+   {
+    "w": "a",
+    "start": 10.6,
+    "end": 10.78,
+    "p": 0.86
+   },
+   {
+    "w": "little",
+    "start": 10.78,
+    "end": 11.18,
+    "p": 0.99
+   },
+   {
+    "w": "red",
+    "start": 11.18,
+    "end": 11.74,
+    "p": 0.99
+   },
+   {
+    "w": "eye",
+    "start": 11.74,
+    "end": 12.08,
+    "p": 0.92
+   },
+   {
+    "w": "between",
+    "start": 12.08,
+    "end": 12.56,
+    "p": 0.99
+   },
+   {
+    "w": "the",
+    "start": 12.56,
+    "end": 12.94,
+    "p": 1.0
+   },
+   {
+    "w": "trees.",
+    "start": 12.94,
+    "end": 13.44,
+    "p": 0.99
+   },
+   {
+    "w": "Come",
+    "start": 14.04,
+    "end": 14.3,
+    "p": 0.99
+   },
+   {
+    "w": "and",
+    "start": 14.3,
+    "end": 14.6,
+    "p": 0.98
+   },
+   {
+    "w": "open",
+    "start": 14.6,
+    "end": 15.12,
+    "p": 1.0
+   },
+   {
+    "w": "the",
+    "start": 15.12,
+    "end": 15.5,
+    "p": 0.99
+   },
+   {
+    "w": "files",
+    "start": 15.5,
+    "end": 15.9,
+    "p": 0.99
+   },
+   {
+    "w": "with",
+    "start": 15.9,
+    "end": 16.2,
+    "p": 0.88
+   },
+   {
+    "w": "me,",
+    "start": 16.2,
+    "end": 16.64,
+    "p": 1.0
+   },
+   {
+    "w": "every",
+    "start": 17.14,
+    "end": 17.64,
+    "p": 0.97
+   },
+   {
+    "w": "secret",
+    "start": 17.64,
+    "end": 18.28,
+    "p": 0.99
+   },
+   {
+    "w": "wants",
+    "start": 18.28,
+    "end": 18.84,
+    "p": 0.99
+   },
+   {
+    "w": "to",
+    "start": 18.84,
+    "end": 19.16,
+    "p": 1.0
+   },
+   {
+    "w": "be",
+    "start": 19.16,
+    "end": 19.6,
+    "p": 0.99
+   },
+   {
+    "w": "free.",
+    "start": 19.6,
+    "end": 20.5,
+    "p": 0.88
+   }
+  ]
+ },
+ {
+  "start": 23.78,
+  "end": 25.9,
+  "text": "This is Albedo Files.",
+  "words": [
+   {
+    "w": "This",
+    "start": 23.78,
+    "end": 24.62,
+    "p": 0.79
+   },
+   {
+    "w": "is",
+    "start": 24.62,
+    "end": 24.88,
+    "p": 0.99
+   },
+   {
+    "w": "Albedo",
+    "start": 24.88,
+    "end": 25.6,
+    "p": 0.69
+   },
+   {
+    "w": "Files.",
+    "start": 25.6,
+    "end": 25.9,
+    "p": 0.9
+   }
+  ]
+ }
+]

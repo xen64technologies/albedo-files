@@ -13,3 +13,10 @@ shots/
 
 # original, uncompressed intro song (the site uses public/audio/intro.mp3)
 /intro.MP3
+
+# intro video project: dependencies and renders
+/intro-video/node_modules/
+/intro-video/out/
+
+# source sketches for the title film (copies live in intro-video/public); 200 MB of PNGs the site never uses
+/public/img/
