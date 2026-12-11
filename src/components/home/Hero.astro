@@ -11,8 +11,8 @@ import LegendArt from './legends/LegendArt.astro';
  * swiping down, "Open the archive", or the Files link. All four play the same animation:
  * the eye narrows, a crescent of light sweeps across, the page opens onto the files.
  * After 6 s idle the eye pulses and says how to get in. After unlocking, the eye plays the music.
- * Tapping the eye while the archive is still locked plays the title film first (skippable);
- * the archive opens when it ends or is skipped.
+ * Tapping the eye plays the title film full screen (skippable); if the archive is still locked,
+ * it opens when the film ends or is skipped.
  */
 type Art = Parameters<typeof LegendArt>[0]['name'];
 const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost', 'illuminati', 'bermuda', 'multiverse'];
@@ -29,7 +29,7 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
       </ul>
       <div class="hero__mark" data-hero-mark>
         <AlbedoMark label="Albedo Files" />
-        <button class="eye-btn" type="button" aria-label="Open the archive" data-eye>
+        <button class="eye-btn" type="button" aria-label="Play the Albedo Files title film" data-eye>
           <span class="eye-btn__ring" aria-hidden="true"></span>
         </button>
       </div>
@@ -337,7 +337,7 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
   }
 
   // ---------- unlocking ----------
-  if (!locked()) setMusicUi(false);
+  eye.setAttribute('aria-label', 'Play the Albedo Files title film');
   let idle = 0;
   const startIdle = () => {
     clearTimeout(idle);
@@ -396,17 +396,19 @@ const ring: Art[] = ['ufo', 'blackhole', 'nessie', 'monoliths', 'mummy', 'ghost'
       video.removeAttribute('src');
       video.load();
       eye.focus({ preventScroll: true });
-      unlock();
+      if (locked()) unlock();
+      else status.textContent = '';
     }, 500);
   }
   video.addEventListener('ended', endFilm);
   skip.addEventListener('click', endFilm);
   addEventListener('keydown', (e) => { if (filming && e.key === 'Escape') endFilm(); });
 
+  // the eye always plays the title film (also once the archive is open)
   eye.addEventListener('click', () => {
-    // flashing images: visitors who ask for less motion go straight in
-    if (locked()) (still ? unlock(true) : playFilm());
-    else music(!playing());
+    if (filming) return;
+    if (playing()) music(false);
+    playFilm();
   });
   document.querySelectorAll<HTMLElement>('[data-archive]').forEach((a) =>
     a.addEventListener('click', (e) => {
