@@ -63,6 +63,7 @@ const word = 'ALBEDO'.split('');
     display: grid;
     place-items: center;
   }
+  .splash :global(.sp__rush) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   /* the rush into the slit is started from the script (zoom() below), on the splash's own clock,
      once the eye's real position is measured */
 
@@ -143,30 +144,72 @@ const word = 'ALBEDO'.split('');
       const a = el.getAnimations().find((x) => (x as CSSAnimation).animationName?.includes('sp-out'));
       return typeof a?.currentTime === 'number' ? a.currentTime : performance.now() - t0;
     };
-    const ZOOM_AT = 3050; // ms on the splash clock; the fade starts at 3800
+    const ZOOM_AT = 3050; // ms on the splash clock
+    const FADE_AT = 3800; // the splash fades out (sp-out delay)
     let zoomAnim: Animation | null = null;
+    let rushFrame = 0;
+    const words = el.querySelector<HTMLElement>('.sp__words');
+    const markSvg = el.querySelector<SVGSVGElement>('.sp__mark svg');
     const zoom = () => {
       if (finished || el.classList.contains('is-skipping')) return;
       const r = eye?.getBoundingClientRect();
       const s = stage.getBoundingClientRect();
-      if (!r || !r.width) return;
+      if (!r || !r.width || !markSvg) return;
       const cx = r.left + r.width / 2 - s.left;
       const cy = r.top + r.height / 2 - s.top;
-      const tx = s.width / 2 - cx;
-      const ty = s.height / 2 - cy;
-      // the black slit is 26/76 of the almond's width: grow it past the screen's width
-      const k = Math.max(60, Math.ceil((1.6 * s.width) / ((r.width * 26) / 76)));
+      // 1) the eye glides to the centre of the screen (a small, cheap transform) as the words fall away
       stage.style.transformOrigin = `${cx}px ${cy}px`;
-      zoomAnim = stage.animate(
-        [
-          { transform: 'none', easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
-          // first the eye glides to the centre of the screen...
-          { offset: 0.35, transform: `translate(${tx}px, ${ty}px) scale(1.7)`, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
-          // ...then the camera rushes all the way into the black slit
-          { transform: `translate(${tx}px, ${ty}px) scale(${k})` },
-        ],
-        { duration: 750, delay: ZOOM_AT - clock(), fill: 'forwards' },
-      );
+      const delay = Math.max(0, ZOOM_AT - clock());
+      const glide = { duration: 260, delay, easing: 'cubic-bezier(0.45, 0, 0.25, 1)', fill: 'forwards' } as const;
+      zoomAnim = stage.animate([{ transform: 'none' }, { transform: `translate(${s.width / 2 - cx}px, ${s.height / 2 - cy}px) scale(1.7)` }], glide);
+      words?.animate([{ opacity: 1 }, { opacity: 0 }], glide);
+      zoomAnim.finished.then(rush, () => {});
+    };
+    // 2) the rush into the slit. Scaling the drawing 100x+ makes phones show a blocky, flickering layer,
+    // so instead a copy of the mark covers the screen and its viewBox closes in on the slit: the vector
+    // is redrawn sharp at screen size every frame.
+    const rush = () => {
+      if (finished || el.classList.contains('is-skipping') || !markSvg) return;
+      const box = el.getBoundingClientRect();
+      const R = markSvg.getBoundingClientRect();
+      const u = 384 / R.width; // mark units per screen px (viewBox is 384 wide)
+      const W0 = box.width * u, H0 = box.height * u;
+      const X0 = 64 + (box.left - R.left) * u, Y0 = 64 + (box.top - R.top) * u;
+      const EX = 310, EY = 256; // the slit's centre in mark units
+      const fx0 = (EX - X0) / W0, fy0 = (EY - Y0) / H0; // where it sits on screen now (0..1)
+      const W1 = 26 / 1.6; // the slit (26 units wide) ends 1.6x wider than the screen
+      // the copy: same drawing, fresh ids, no animations
+      const tag = `r${Math.random().toString(36).slice(2, 7)}`;
+      const copy = markSvg.cloneNode(true) as SVGSVGElement;
+      copy.querySelectorAll('[id]').forEach((n) => (n.id = `${n.id}-${tag}`));
+      copy.querySelectorAll('[mask],[fill]').forEach((n) => {
+        for (const at of ['mask', 'fill']) {
+          const v = n.getAttribute(at);
+          if (v?.startsWith('url(#')) n.setAttribute(at, v.replace(/\)$/, `-${tag})`));
+        }
+      });
+      copy.setAttribute('preserveAspectRatio', 'none');
+      copy.setAttribute('class', 'sp__rush');
+      const edge = copy.querySelector<SVGElement>('.am__edge');
+      if (edge) edge.style.opacity = '0.2';
+      const view = (p: number) => {
+        const w = W0 * Math.pow(W1 / W0, p);
+        const h = (w * H0) / W0;
+        const fx = fx0 + (0.5 - fx0) * p, fy = fy0 + (0.5 - fy0) * p;
+        copy.setAttribute('viewBox', `${EX - fx * w} ${EY - fy * h} ${w} ${h}`);
+      };
+      view(0);
+      el.insertBefore(copy, stage.nextSibling);
+      stage.style.visibility = 'hidden';
+      const dur = Math.max(260, FADE_AT - clock());
+      const start = performance.now();
+      const step = (now: number) => {
+        if (finished || el.classList.contains('is-skipping')) return;
+        const t = Math.min(1, (now - start) / dur);
+        view(t * t * (2.2 - 1.2 * t)); // eases in, keeps rushing to the end
+        if (t < 1) rushFrame = requestAnimationFrame(step);
+      };
+      rushFrame = requestAnimationFrame(step);
     };
 
     let sfx: typeof import('../../scripts/sfx') | null = null;
@@ -192,6 +235,7 @@ const word = 'ALBEDO'.split('');
       html.classList.remove('locked');
       el.classList.add('is-skipping');
       zoomAnim?.pause();
+      cancelAnimationFrame(rushFrame);
     };
     el.querySelector('[data-sp-skip]')!.addEventListener('click', skip);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') skip(); });
