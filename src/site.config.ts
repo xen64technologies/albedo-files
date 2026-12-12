@@ -2,6 +2,6 @@
 export const SITE = {
   name: 'The Albedo Files',
   channelName: 'MR ALBEDO',
-  // TODO: confirm your channel handle
-  youtube: 'https://www.youtube.com/@MRALBEDO',
+  youtube: 'https://www.youtube.com/@MR_ALBEDO_TAMIL',
+  instagram: 'https://www.instagram.com/mr_albedo_files/',
 };

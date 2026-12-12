@@ -19,7 +19,7 @@ const jsonLd = {
   '@type': 'WebSite',
   name: SITE.name,
   url: Astro.site?.toString(),
-  publisher: { '@type': 'Organization', name: SITE.channelName, sameAs: [SITE.youtube] },
+  publisher: { '@type': 'Organization', name: SITE.channelName, sameAs: [SITE.youtube, SITE.instagram] },
 };
 ---
 
