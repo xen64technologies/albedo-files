@@ -5,7 +5,7 @@
  *   0.6-1.6  a hairline of light on the left grows into the crescent (the shadow disc slides right)
  *   1.6-2.4  a red line opens into the slit eye, which glances left, right, then at you
  *   2.4-3.2  ALBEDO types in, FILES below
- *   3.2-4.0  the camera rushes into the slit; the black fills the screen and we land on the hero
+ *   3.05-4.1 the eye glides to the centre, the camera rushes into the slit; the black fills the screen and we land on the hero
  * Skip is visible from the start (and skipping starts the site unlocked). Sound is off unless turned on.
  * Reduced motion: the finished lockup for 1 s, then it goes.
  */
@@ -38,7 +38,7 @@ const word = 'ALBEDO'.split('');
     display: block;
     overflow: hidden;
     background: #000;
-    animation: sp-out 0.3s linear 3.7s forwards;
+    animation: sp-out 0.3s linear 3.8s forwards;
   }
   :global(html.splash-lock) body { overflow: hidden; }
 
@@ -62,10 +62,9 @@ const word = 'ALBEDO'.split('');
     inset: 0;
     display: grid;
     place-items: center;
-    transform-origin: var(--ox, 50%) var(--oy, 50%);
-    animation: sp-zoom 0.8s cubic-bezier(0.7, 0, 0.95, 0.35) 3.2s forwards;
   }
-  @keyframes sp-zoom { to { transform: scale(60); } }
+  /* the rush into the slit is started from the script (zoom() below), on the splash's own clock,
+     once the eye's real position is measured */
 
   .sp__lockup { display: flex; align-items: center; gap: clamp(0.6rem, 3vw, 1.6rem); padding: 0 var(--gutter); }
   .sp__mark { width: clamp(96px, 28vw, 220px); flex: none; }
@@ -117,7 +116,6 @@ const word = 'ALBEDO'.split('');
   .sp__sound { left: var(--gutter); color: var(--ink-dim); }
   .sp__sound[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); }
   :global(html.splash) .splash.is-skipping { animation: sp-out 0.3s linear forwards; }
-  .splash.is-skipping .sp__stage { animation-play-state: paused; }
 
   /* reduced motion: the finished lockup, held for a second */
   @media (prefers-reduced-motion: reduce) {
@@ -136,19 +134,46 @@ const word = 'ALBEDO'.split('');
     html.classList.add('splash-lock');
     const stage = el.querySelector<HTMLElement>('[data-sp-stage]')!;
     const eye = el.querySelector<SVGGElement>('.am__eye');
-    // zoom into the slit: put the camera's origin on the eye
-    requestAnimationFrame(() => {
+    // The rush into the slit. It is aimed at the eye's measured centre and started from here, not by a
+    // CSS delay: on phones this script can run after a CSS animation has already begun, and a running
+    // animation would keep zooming at a stale point (missing the 5 px slit at 100x = a red smear).
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the splash's own clock: the fade-out animation on the splash started with the page
+    const clock = () => {
+      const a = el.getAnimations().find((x) => (x as CSSAnimation).animationName?.includes('sp-out'));
+      return typeof a?.currentTime === 'number' ? a.currentTime : performance.now() - t0;
+    };
+    const ZOOM_AT = 3050; // ms on the splash clock; the fade starts at 3800
+    let zoomAnim: Animation | null = null;
+    const zoom = () => {
+      if (finished || el.classList.contains('is-skipping')) return;
       const r = eye?.getBoundingClientRect();
-      if (r && r.width) {
-        // the eye starts squashed (scaleX ~0), so take its centre, which does not move
-        stage.style.setProperty('--ox', `${r.left + r.width / 2}px`);
-        stage.style.setProperty('--oy', `${r.top + r.height / 2}px`);
-      }
-    });
+      const s = stage.getBoundingClientRect();
+      if (!r || !r.width) return;
+      const cx = r.left + r.width / 2 - s.left;
+      const cy = r.top + r.height / 2 - s.top;
+      const tx = s.width / 2 - cx;
+      const ty = s.height / 2 - cy;
+      // the black slit is 26/76 of the almond's width: grow it past the screen's width
+      const k = Math.max(60, Math.ceil((1.6 * s.width) / ((r.width * 26) / 76)));
+      stage.style.transformOrigin = `${cx}px ${cy}px`;
+      zoomAnim = stage.animate(
+        [
+          { transform: 'none', easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+          // first the eye glides to the centre of the screen...
+          { offset: 0.35, transform: `translate(${tx}px, ${ty}px) scale(1.7)`, easing: 'cubic-bezier(0.6, 0, 0.9, 0.5)' },
+          // ...then the camera rushes all the way into the black slit
+          { transform: `translate(${tx}px, ${ty}px) scale(${k})` },
+        ],
+        { duration: 750, delay: ZOOM_AT - clock(), fill: 'forwards' },
+      );
+    };
 
     let sfx: typeof import('../../scripts/sfx') | null = null;
     const t0 = performance.now();
     let finished = false;
+    // measure just before the zoom: eye fully open, fonts and layout settled
+    if (!reduce) setTimeout(zoom, Math.max(0, ZOOM_AT - 100 - clock()));
     const done = () => {
       if (finished) return;
       finished = true;
@@ -166,6 +191,7 @@ const word = 'ALBEDO'.split('');
       try { sessionStorage.setItem('albedo-open', '1'); } catch {}
       html.classList.remove('locked');
       el.classList.add('is-skipping');
+      zoomAnim?.pause();
     };
     el.querySelector('[data-sp-skip]')!.addEventListener('click', skip);
     addEventListener('keydown', (e) => { if (e.key === 'Escape') skip(); });
@@ -178,7 +204,7 @@ const word = 'ALBEDO'.split('');
       sfx ??= await import('../../scripts/sfx');
       if (on) {
         sfx.startHum();
-        const left = 3.2 - (performance.now() - t0) / 1000;
+        const left = 3.3 - (performance.now() - t0) / 1000;
         if (left > 0) sfx.whoosh(left);
       } else sfx.stopHum(0.3);
     });
