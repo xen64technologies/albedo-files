@@ -1,4 +1,4 @@
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { C, H, LINES, MONO, SERIF, W } from './data';
 import { clamp, easeOut3, easeOutBack, easeOutExpo, lerp, noise1, prog, rng } from '../util';
 
@@ -167,6 +167,7 @@ export function Mark({ r, eyeX, eyeOpacity, crescent, style }: { r: number; eyeX
 export const eyeCenter = (r: number) => ({ x: W / 2 + ((310 - 256) * r) / 168, y: H / 2 });
 
 /* ---------------- "MR ALBEDO presents", over the lockup ---------------- */
+const AV = 64;
 export function Presents({ f, at, y }: { f: number; at: number; y: number }) {
   if (f < at) return null;
   const s = LOCKUP_W / 1330;
@@ -176,6 +177,8 @@ export function Presents({ f, at, y }: { f: number; at: number; y: number }) {
   const n = Math.max(0, Math.min(word.length, Math.floor((f - at - 12) / 1.5)));
   return (
     <div style={{ position: 'absolute', left: x, top: y, display: 'flex', alignItems: 'baseline', gap: 22, whiteSpace: 'pre' }}>
+      {/* the host's portrait, just ahead of his name */}
+      <Img src={staticFile('brand/mr_albedo_avatar.webp')} style={{ position: 'absolute', left: -AV - 20, top: 41 / 2 - AV / 2, width: AV, height: AV, borderRadius: '50%', boxShadow: `0 0 0 1.5px rgba(233,228,214,${0.55 * p}), 0 0 24px rgba(208,18,47,${0.25 * p})`, opacity: p, transform: `scale(${lerp(0.85, 1, p)})`, filter: `brightness(${lerp(0.4, 1, p)})` }} />
       <span style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 34, letterSpacing: `${lerp(0.6, 0.3, p)}em`, color: C.cream, opacity: p }}>MR ALBEDO</span>
       <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 15, letterSpacing: '0.5em', color: C.mid }}>{word.slice(0, n)}</span>
     </div>

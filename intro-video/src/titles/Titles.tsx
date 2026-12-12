@@ -26,8 +26,7 @@ function useFonts() {
 const CARD = { w: 1100, h: 700, y: 170, right: 700, left: 120 };
 const COL_L = 130;
 const COL_R = 1300;
-// "half tonight": the old Stonehenge plate; the b pieces are a slightly different enlargement, so the seams misregister
-const henge = (v: 'a' | 'b'): View => ({ src: staticFile('graded/old_stonehenge.webp'), ar: 1280 / 928, s: v === 'a' ? 1.0 : 1.08, cx: 0.55, cy: 0.5 });
+const PORTRAIT_OUT = 122; // leaves just before the black hole lands on "files"
 const RED_PT = { x: 0.566 * 1102 - 1, y: 0.415 * 700 }; // the ghost's face, in card px
 
 const MONTAGE: { n: string; v: 'a' | 'b'; at: number; label: string }[] = [
@@ -70,12 +69,32 @@ function Card({ x, children, style }: { x: number; children: React.ReactNode; st
 
 function SectionB({ f }: { f: number }) {
   const out: React.ReactNode[] = [];
-  /* black hole -> Stonehenge */
-  if (f >= HIT.paper && f < HIT.parallel + 8) {
+  /* MR ALBEDO: the host's portrait assembles on the beats, then whips off before the black hole */
+  if (f >= 11 && f < PORTRAIT_OUT + 8) {
+    const ex = easeIn3(prog(f, PORTRAIT_OUT, PORTRAIT_OUT + 7));
+    const ex1 = easeIn3(prog(f - 1, PORTRAIT_OUT, PORTRAIT_OUT + 7));
+    const drift = lerp(1.07, 1, easeOut3(prog(f, 11, PORTRAIT_OUT))); // a slow zoom out
+    out.push(
+      <Card key="host" x={CARD.right + 1500 * ex} style={{ transform: `scale(${drift})`, filter: motionBlur(1500 * (ex - ex1), 0) || undefined }}>
+        <Collage
+          f={f}
+          w={CARD.w}
+          h={CARD.h}
+          n={12}
+          seed={7}
+          views={[{ src: img('00_albedo', 'a') }, { src: img('00_albedo', 'b') }]}
+          arrive={[11, 22, 34, 46, 46, 58, 58, 70, 70, 82, 82, 82]}
+          jitterFrom={83}
+        />
+      </Card>,
+    );
+  }
+  /* black hole */
+  if (f >= HIT.files && f < HIT.parallel + 8) {
     const ex = easeIn3(prog(f, HIT.parallel, HIT.parallel + 7));
     const ex1 = easeIn3(prog(f - 1, HIT.parallel, HIT.parallel + 7));
     const dx = 1500 * ex;
-    const drift = 1 + 0.025 * prog(f, HIT.paper, HIT.parallel);
+    const drift = 1 + 0.025 * prog(f, HIT.files, HIT.parallel);
     out.push(
       <Card key="lake" x={CARD.right + dx} style={{ transform: `scale(${drift})`, filter: motionBlur(1500 * (ex - ex1), 0) || undefined }}>
         <Collage
@@ -85,9 +104,8 @@ function SectionB({ f }: { f: number }) {
           n={12}
           seed={11}
           views={[{ src: img('13_blackhole', 'a') }, { src: img('13_blackhole', 'b') }]}
-          arrive={[82, 94, 94, 106, 106, 106, 118, 118, 118, 130, 130, 130]}
-          cascade={{ at: HIT.half, views: [henge('a'), henge('b')] }}
-          jitterFrom={131}
+          arrive={[130, 141, 141, 154, 154, 154, 166, 166, 166, 178, 178, 178]}
+          jitterFrom={179}
         />
       </Card>,
     );
@@ -257,7 +275,8 @@ export function Titles({ offset = 0 }: { offset?: number }) {
           <>
             <Paper f={f} />
             <SectionB f={f} />
-            <Label f={f} at={HIT.files} until={HIT.half - 4} text={"THEORY \u00B7 BLACK HOLES"} x={COL_L} y={CARD.y + 6} />
+            <Label f={f} at={24} until={PORTRAIT_OUT - 4} text={"HOST \u00B7 MR ALBEDO"} x={COL_L} y={CARD.y + 6} />
+            <Label f={f} at={HIT.files} until={HIT.parallel - 4} text={"THEORY \u00B7 BLACK HOLES"} x={COL_L} y={CARD.y + 6} />
             <Label f={f} at={HIT.parallel + 6} until={HIT.ghost - 4} text={"THEORY \u00B7 PARALLEL WORLDS"} x={COL_R} y={CARD.y + 6} />
             <Label f={f} at={HIT.ghostLand + 2} until={HIT.montage - 2} text={"PARANORMAL \u00B7 GHOSTS"} x={COL_L} y={CARD.y + 6} />
           </>
