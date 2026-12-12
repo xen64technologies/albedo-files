@@ -15,8 +15,6 @@ timeline:
   - date: "15 Aug 1984"
     title: "A warning nobody understood"
     text: "Lake Monoun, another crater lake in western Cameroon, releases a cloud of gas. 37 people die on a road below it."
-    stat: 37
-    statLabel: "deaths at Lake Monoun"
   - date: "21 Aug 1986, about 9:30 pm"
     title: "Lake Nyos erupts"
     text: "A huge volume of carbon dioxide bursts from the lake. The cloud rolls down the valleys into the villages of Nyos, Kam, Cha and Subum."
